@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ORBI — All-in-One Brand &amp; Health Expression Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .bg-checkerboard {
+      background-color: #f8fafc;
+      background-image:
+        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+    .dark .bg-checkerboard {
+      background-color: #09090b;
+      background-image:
+        linear-gradient(45deg, #18181b 25%, transparent 25%),
+        linear-gradient(-45deg, #18181b 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #18181b 75%),
+        linear-gradient(-45deg, transparent 75%, #18181b 75%);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+      outline: none;
+    }
+    .dark input[type="range"] {
+      background: #27272a;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #111111;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .dark input[type="range"]::-webkit-slider-thumb {
+      background: #ffffff;
+      border-color: #09090b;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    .health-gradient {
+      background: linear-gradient(
+        90deg,
+        #EF4444 0%,
+        #EF4444 20%,
+        #F97316 30%,
+        #F59E0B 50%,
+        #3B82F6 70%,
+        #10B981 90%,
+        #10B981 100%
+      ) !important;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
+
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translate(-50%, 14px) scale(0.96); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .toast-active { animation: toastSlide 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 antialiased min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-zinc-800 bg-white/85 dark:bg-zinc-950/85 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="header-logo" class="w-9 h-9 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 p-1 flex items-center justify-center shadow-sm shrink-0"></div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-semibold tracking-tight leading-none truncate">ORBI — All-in-One Studio</h1>
+          <p class="text-[11px] text-slate-500 dark:text-zinc-400 mt-1 truncate">Brand Logo &amp; Health Expression Animator</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="demo-sequence-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors shadow-sm">
+          <span id="demo-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span class="hidden sm:inline">Play All / Demo</span>
+          <span class="sm:hidden">Demo</span>
+        </button>
+
+        <button id="mock-preview-toggle" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors shadow-sm">
+          <svg class="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line></svg>
+          <span id="mock-toggle-label" class="hidden md:inline">Website Hero Mock</span>
+          <span class="md:hidden">Hero</span>
+        </button>
+
+        <button id="theme-toggle" title="Toggle Light / Dark UI" class="w-9 h-9 rounded-full border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center justify-center transition-colors shadow-sm">
+          <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+          <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT / CENTER: Live Stage + Health Bar + Color Mode Switch -->
+      <section class="lg:col-span-7 flex flex-col gap-4">
+        <div class="relative rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden">
+
+          <!-- Stage Top Controls -->
+          <div class="absolute top-0 inset-x-0 z-10 p-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/90 dark:bg-zinc-900/90 backdrop-blur border border-slate-200/80 dark:border-zinc-700/80 shadow-sm pointer-events-auto">
+              <span id="stage-dot" class="w-2.5 h-2.5 rounded-full bg-[#E11D2A] animate-pulse"></span>
+              <span id="stage-preset-label" class="text-xs font-semibold tracking-tight">Main Brand Loop</span>
+              <span id="stage-zone-badge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300">BRAND</span>
+            </div>
+
+            <div class="inline-flex items-center gap-1 p-1 rounded-full bg-white/90 dark:bg-zinc-900/90 backdrop-blur border border-slate-200/80 dark:border-zinc-700/80 shadow-sm pointer-events-auto">
+              <button data-bg="light" class="bg-btn px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors bg-slate-900 text-white dark:bg-white dark:text-zinc-900">Light</button>
+              <button data-bg="dark" class="bg-btn px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white">Dark</button>
+              <button data-bg="grid" class="bg-btn px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white">Grid</button>
+            </div>
+          </div>
+
+          <!-- Stage Canvas Wrapper -->
+          <div id="stage-canvas" class="w-full min-h-[420px] sm:min-h-[490px] flex items-center justify-center p-8 bg-white transition-colors duration-200">
+            <!-- Standard Centered Stage -->
+            <div id="main-stage-wrap" class="flex items-center justify-center transition-all duration-200" style="width: 260px; height: 260px;"></div>
+
+            <!-- Website Hero / Header Mockup Preview -->
+            <div id="hero-mock-wrap" class="hidden w-full max-w-xl rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-lg overflow-hidden">
+              <div class="px-5 py-3 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <div id="mock-nav-logo" class="w-7 h-7 flex items-center justify-center"></div>
+                  <span class="text-sm font-bold tracking-tight">ORBI</span>
+                </div>
+                <div class="hidden sm:flex items-center gap-4 text-[11px] text-slate-500 dark:text-zinc-400 font-medium">
+                  <span>Product</span>
+                  <span>Health</span>
+                  <span>Docs</span>
+                  <span class="px-2.5 py-1 rounded-full bg-slate-900 text-white dark:bg-white dark:text-zinc-900">Get Started</span>
+                </div>
+              </div>
+              <div class="p-8 sm:p-10 flex flex-col items-center text-center gap-4">
+                <div id="mock-hero-logo" class="w-28 h-28 flex items-center justify-center"></div>
+                <h2 class="text-xl sm:text-2xl font-bold tracking-tight">One mark. Every mood &amp; health state.</h2>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 max-w-sm">Your animated ORBI logo starts dead center with full-radius pill eyes and fluidly expresses every brand and system status.</p>
+                <div class="flex items-center gap-2 pt-1">
+                  <span class="px-4 py-2 rounded-full text-xs font-semibold bg-[#111111] text-white dark:bg-white dark:text-zinc-900">Launch Studio</span>
+                  <span class="px-4 py-2 rounded-full text-xs font-semibold border border-slate-200 dark:border-zinc-700">Export Assets</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stage Bottom Quick Action Bar -->
+          <div class="absolute bottom-0 inset-x-0 z-10 p-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+            <div class="inline-flex items-center gap-1.5 p-1 rounded-full bg-white/90 dark:bg-zinc-900/90 backdrop-blur border border-slate-200/80 dark:border-zinc-700/80 shadow-sm pointer-events-auto">
+              <button id="play-pause-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-900 text-white dark:bg-white dark:text-zinc-900 hover:opacity-90 transition-opacity">
+                <svg id="pause-icon" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>
+                <svg id="play-icon" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
+                <span id="play-pause-label">Pause</span>
+              </button>
+              <button id="restart-loop-btn" class="px-2.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 transition-colors">Restart</button>
+              <button id="accents-toggle-btn" class="px-2.5 py-1.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 transition-colors">Accents: On</button>
+            </div>
+
+            <div class="inline-flex items-center gap-1 p-1 rounded-full bg-white/90 dark:bg-zinc-900/90 backdrop-blur border border-slate-200/80 dark:border-zinc-700/80 shadow-sm pointer-events-auto">
+              <span class="text-[11px] text-slate-400 pl-2 pr-1">Size</span>
+              <button data-size="160" class="size-btn px-2 py-1 rounded-full text-[11px] font-mono font-medium text-slate-600 dark:text-zinc-400">S</button>
+              <button data-size="220" class="size-btn px-2 py-1 rounded-full text-[11px] font-mono font-medium text-slate-600 dark:text-zinc-400">M</button>
+              <button data-size="260" class="size-btn px-2 py-1 rounded-full text-[11px] font-mono font-medium bg-slate-900 text-white dark:bg-white dark:text-zinc-900">L</button>
+              <button data-size="320" class="size-btn px-2 py-1 rounded-full text-[11px] font-mono font-medium text-slate-600 dark:text-zinc-400 hidden sm:inline-block">XL</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Prominent Color Mode Toolbar + 0-100% Health Slider -->
+        <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 shadow-sm space-y-3.5">
+          <!-- 3-Way Color & Fill Mode Switch -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">Color &amp; Fill Mode</span>
+            <div class="inline-flex flex-wrap items-center p-1 rounded-full bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-[11px] font-semibold gap-0.5">
+              <button data-mode="brand" class="color-mode-btn px-3 py-1 rounded-full transition-all bg-white dark:bg-zinc-950 text-slate-900 dark:text-white shadow-sm">Brand (Black + Red Dot)</button>
+              <button data-mode="health-dot" class="color-mode-btn px-3 py-1 rounded-full transition-all text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white">Health (Dot Only)</button>
+              <button data-mode="health-full" class="color-mode-btn px-3 py-1 rounded-full transition-all text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white">Health (Full Fill)</button>
+            </div>
+          </div>
+
+          <hr class="border-slate-100 dark:border-zinc-800" />
+
+          <!-- Health Slider Header -->
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span id="health-swatch" class="w-3.5 h-3.5 rounded-full border border-white/40 shadow-sm" style="background:#3B82F6"></span>
+              <span class="text-xs font-semibold tracking-wide">HEALTH %</span>
+              <span id="health-pct-val" class="font-mono text-sm font-bold">75%</span>
+              <span id="health-zone-label" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 font-semibold">GOOD</span>
+            </div>
+            <span class="text-[11px] text-slate-400 font-mono">Slide to preview health states</span>
+          </div>
+
+          <input id="ctrl-health" type="range" min="0" max="100" step="1" value="75" class="w-full health-gradient cursor-pointer" />
+
+          <div class="grid grid-cols-5 text-[9.5px] sm:text-[10px] font-mono text-slate-500 dark:text-zinc-400 pt-0.5">
+            <span class="text-left text-red-500 font-semibold">0–20 DANGER</span>
+            <span class="text-center text-orange-500 font-semibold">21–40 WARN</span>
+            <span class="text-center text-amber-500 font-semibold">41–60 CAUTION</span>
+            <span class="text-center text-blue-500 font-semibold">61–80 GOOD</span>
+            <span class="text-right text-emerald-500 font-semibold">81–100 OPTIMAL</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: Tabbed Controls & Export Suite Sidebar -->
+      <aside class="lg:col-span-5 rounded-3xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm overflow-hidden flex flex-col">
+        <div class="grid grid-cols-2 p-1.5 gap-1 border-b border-slate-200 dark:border-zinc-800 bg-slate-50/80 dark:bg-zinc-950/40">
+          <button data-tab="controls" class="tab-btn py-2 px-3 rounded-xl text-xs font-semibold transition-all bg-white dark:bg-zinc-800 text-slate-900 dark:text-white shadow-sm">Controls</button>
+          <button data-tab="export" class="tab-btn py-2 px-3 rounded-xl text-xs font-semibold transition-all text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white">Export Suite</button>
+        </div>
+
+        <div class="p-4 sm:p-5 space-y-5 max-h-[590px] overflow-y-auto">
+          <!-- TAB: CONTROLS -->
+          <div id="tab-controls" class="tab-panel space-y-5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">Motion Tuning</h2>
+              <button id="reset-btn" class="text-xs font-medium text-[#E11D2A] hover:underline">Reset All</button>
+            </div>
+
+            <div class="space-y-4">
+              <div>
+                <div class="flex justify-between text-xs mb-1.5">
+                  <label for="ctrl-speed" class="font-medium">Global Speed</label>
+                  <span id="val-speed" class="font-mono text-slate-500 dark:text-zinc-400">1.00x</span>
+                </div>
+                <input id="ctrl-speed" type="range" min="0.25" max="2.5" step="0.05" value="1" class="w-full" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1.5">
+                  <label for="ctrl-intensity" class="font-medium">Motion Intensity</label>
+                  <span id="val-intensity" class="font-mono text-slate-500 dark:text-zinc-400">100%</span>
+                </div>
+                <input id="ctrl-intensity" type="range" min="0.3" max="1.6" step="0.05" value="1" class="w-full" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1.5">
+                  <label for="ctrl-eye-scale" class="font-medium">Eye Scale</label>
+                  <span id="val-eye-scale" class="font-mono text-slate-500 dark:text-zinc-400">100%</span>
+                </div>
+                <input id="ctrl-eye-scale" type="range" min="0.7" max="1.3" step="0.02" value="1" class="w-full" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1.5">
+                  <label for="ctrl-orbit-speed" class="font-medium">Orbit Ring Speed</label>
+                  <span id="val-orbit-speed" class="font-mono text-slate-500 dark:text-zinc-400">1.00x</span>
+                </div>
+                <input id="ctrl-orbit-speed" type="range" min="0" max="3" step="0.1" value="1" class="w-full" />
+              </div>
+            </div>
+
+            <hr class="border-slate-200 dark:border-zinc-800" />
+
+            <!-- Color Mode & Brand Lock -->
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">Colors &amp; Brand Lock</h2>
+                <button id="lock-red-btn" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-red-500/10 text-[#E11D2A] border border-red-500/20">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                  <span id="lock-red-label">Red Dot Locked</span>
+                </button>
+              </div>
+
+              <div class="grid grid-cols-3 gap-1.5">
+                <button data-mode="brand" class="color-mode-btn-side py-2 px-2 rounded-xl border text-[11px] font-semibold transition-all border-slate-900 dark:border-white bg-slate-900 text-white dark:bg-white dark:text-zinc-900">Brand</button>
+                <button data-mode="health-dot" class="color-mode-btn-side py-2 px-2 rounded-xl border text-[11px] font-semibold transition-all border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 text-slate-600 dark:text-zinc-400">Dot Only</button>
+                <button data-mode="health-full" class="color-mode-btn-side py-2 px-2 rounded-xl border text-[11px] font-semibold transition-all border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 text-slate-600 dark:text-zinc-400">Full Fill</button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <label class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-950/50 cursor-pointer">
+                  <div>
+                    <div class="text-[11px] font-medium">Core &amp; Ring</div>
+                    <div id="hex-brand" class="text-[10px] font-mono text-slate-500">#111111</div>
+                  </div>
+                  <input id="color-brand" type="color" value="#111111" class="w-7 h-7 rounded-md border-0 bg-transparent cursor-pointer" />
+                </label>
+
+                <label id="dot-picker-wrap" class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-950/50 opacity-60 pointer-events-none">
+                  <div>
+                    <div class="text-[11px] font-medium">Accent Dot</div>
+                    <div id="hex-dot" class="text-[10px] font-mono text-slate-500">#E11D2A</div>
+                  </div>
+                  <input id="color-dot" type="color" value="#E11D2A" class="w-7 h-7 rounded-md border-0 bg-transparent cursor-pointer" />
+                </label>
+
+                <label class="col-span-2 flex items-center justify-between p-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-950/50 cursor-pointer">
+                  <div>
+                    <div class="text-[11px] font-medium">Pill Eyes &amp; Accents</div>
+                    <div id="hex-eye" class="text-[10px] font-mono text-slate-500">#FFFFFF</div>
+                  </div>
+                  <input id="color-eye" type="color" value="#FFFFFF" class="w-7 h-7 rounded-md border-0 bg-transparent cursor-pointer" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB: EXPORT SUITE -->
+          <div id="tab-export" class="tab-panel hidden space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">Export Resolution</h2>
+              <select id="export-res" class="text-xs font-mono rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2.5 py-1 outline-none">
+                <option value="256">256 × 256 px</option>
+                <option value="512" selected>512 × 512 px</option>
+                <option value="1024">1024 × 1024 px</option>
+              </select>
+            </div>
+
+            <!-- Live Encoding Progress Bar -->
+            <div id="export-progress" class="hidden p-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span id="export-progress-text" class="font-medium">Encoding...</span>
+                <span id="export-progress-pct" class="font-mono text-slate-500">0%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-zinc-800 overflow-hidden">
+                <div id="export-progress-bar" class="h-full bg-[#E11D2A] transition-all duration-100" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2.5">
+              <button id="btn-export-anim-svg" class="flex items-center justify-between p-3 rounded-2xl border border-slate-200 dark:border-zinc-800 hover:border-slate-400 dark:hover:border-zinc-600 bg-slate-50/70 dark:bg-zinc-950/60 transition-all text-left group">
+                <div>
+                  <div class="text-xs font-semibold flex items-center gap-2">Animated SVG (.svg) <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Web Ready</span></div>
+                  <div class="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">Self-contained vector with embedded CSS @keyframes</div>
+                </div>
+                <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              </button>
+
+              <button id="btn-export-static-svg" class="flex items-center justify-between p-3 rounded-2xl border border-slate-200 dark:border-zinc-800 hover:border-slate-400 dark:hover:border-zinc-600 bg-slate-50/70 dark:bg-zinc-950/60 transition-all text-left group">
+                <div>
+                  <div class="text-xs font-semibold">Static SVG (.svg)</div>
+                  <div class="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">Clean centered vector for Figma &amp; print</div>
+                </div>
+                <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              </button>
+
+              <button id="btn-export-gif" class="flex items-center justify-between p-3 rounded-2xl border border-[#E11D2A]/30 hover:border-[#E11D2A] bg-red-50/50 dark:bg-red-950/20 transition-all text-left">
+                <div>
+                  <div class="text-xs font-semibold flex items-center gap-2">Animated GIF (.gif) <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#E11D2A]/15 text-[#E11D2A]">Pure JS</span></div>
+                  <div class="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">Client-side looping LZW GIF encoder</div>
+                </div>
+                <svg class="w-4 h-4 text-[#E11D2A]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              </button>
+
+              <button id="btn-export-png" class="flex items-center justify-between p-3 rounded-2xl border border-slate-200 dark:border-zinc-800 hover:border-slate-400 dark:hover:border-zinc-600 bg-slate-50/70 dark:bg-zinc-950/60 transition-all text-left group">
+                <div>
+                  <div class="text-xs font-semibold">PNG Snapshot (.png)</div>
+                  <div class="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">Crisp high-resolution raster snapshot</div>
+                </div>
+                <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              </button>
+
+              <button id="btn-export-webm" class="flex items-center justify-between p-3 rounded-2xl border border-slate-200 dark:border-zinc-800 hover:border-slate-400 dark:hover:border-zinc-600 bg-slate-50/70 dark:bg-zinc-950/60 transition-all text-left group">
+                <div>
+                  <div class="text-xs font-semibold">WebM Video (.webm)</div>
+                  <div class="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">Smooth 30fps loop via MediaRecorder</div>
+                </div>
+                <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2"></rect></svg>
+              </button>
+            </div>
+
+            <hr class="border-slate-200 dark:border-zinc-800" />
+
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">Code &amp; Config</h2>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-modal-react" class="px-3 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 hover:bg-slate-100 dark:hover:bg-zinc-800 text-xs font-semibold transition-colors">React (.jsx)</button>
+              <button id="btn-modal-html" class="px-3 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 hover:bg-slate-100 dark:hover:bg-zinc-800 text-xs font-semibold transition-colors">HTML / CSS</button>
+              <button id="btn-export-json" class="px-3 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 hover:bg-slate-100 dark:hover:bg-zinc-800 text-xs font-semibold transition-colors">Export JSON</button>
+              <label class="px-3 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 hover:bg-slate-100 dark:hover:bg-zinc-800 text-xs font-semibold transition-colors text-center cursor-pointer">
+                Import JSON
+                <input id="input-import-json" type="file" accept=".json" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Grid: Main Brand Loop + All 10 Official Expressions -->
+    <section class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-semibold tracking-tight">Main Brand Loop &amp; All 10 Official Expressions</h2>
+          <p class="text-xs text-slate-500 dark:text-zinc-400">Click any live card to preview on the main stage. Switch <strong>Color &amp; Fill Mode</strong> above to update every logo simultaneously.</p>
+        </div>
+        <span id="grid-mode-badge" class="text-[11px] font-mono px-2.5 py-1 rounded-full border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">Mode: Brand (Black + Red Dot)</span>
+      </div>
+
+      <div id="expression-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3"></div>
+    </section>
+  </main>
+
+  <!-- Code Snippet Modal -->
+  <div id="code-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-2xl rounded-3xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
+        <div>
+          <h3 id="modal-title" class="text-sm font-semibold">React Component (.jsx)</h3>
+          <p class="text-[11px] text-slate-500">Drop directly into your website or app</p>
+        </div>
+        <button id="modal-close" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="p-4 overflow-auto bg-zinc-950 text-zinc-100 flex-1">
+        <pre id="modal-code" class="text-xs font-mono leading-relaxed whitespace-pre-wrap break-all"></pre>
+      </div>
+      <div class="px-5 py-3 border-t border-slate-200 dark:border-zinc-800 flex items-center justify-end gap-2 bg-slate-50 dark:bg-zinc-900">
+        <button id="modal-copy" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-200 dark:bg-zinc-800 hover:bg-slate-300 dark:hover:bg-zinc-700 transition-colors">Copy Code</button>
+        <button id="modal-download" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-zinc-900 hover:opacity-90 transition-opacity">Download File</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-slate-900 text-white dark:bg-white dark:text-zinc-900 text-xs font-medium shadow-lg pointer-events-none"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         1. EXACT ORBI GEOMETRY, HEALTH ZONES & ALL 11 PRESETS
+         ===================================================================== */
+      const OUTER_RING_PATH = (function () {
+        const cx = 100, cy = 100, r = 80;
+        const rad = (d) => (d * Math.PI) / 180;
+        const x1 = (cx + r * Math.cos(rad(-12))).toFixed(2);
+        const y1 = (cy + r * Math.sin(rad(-12))).toFixed(2);
+        const x2 = (cx + r * Math.cos(rad(292))).toFixed(2);
+        const y2 = (cy + r * Math.sin(rad(292))).toFixed(2);
+        return `M ${x1} ${y1} A ${r} ${r} 0 1 1 ${x2} ${y2}`;
+      })();
+
+      const DOT_CX = (100 + 80 * Math.cos((-40 * Math.PI) / 180)).toFixed(2);
+      const DOT_CY = (100 + 80 * Math.sin((-40 * Math.PI) / 180)).toFixed(2);
+
+      function getHealthZone(pct) {
+        if (pct <= 20) return { name: 'DANGER', color: '#EF4444', mood: 'error' };
+        if (pct <= 40) return { name: 'WARN', color: '#F97316', mood: 'stressed' };
+        if (pct <= 60) return { name: 'CAUTION', color: '#F59E0B', mood: 'thinking' };
+        if (pct <= 80) return { name: 'GOOD', color: '#3B82F6', mood: 'idle' };
+        return { name: 'OPTIMAL', color: '#10B981', mood: 'happy' };
+      }
+
+      const EXPRESSIONS = [
+        { id: 'brand',     name: 'Main Brand Loop', short: 'BRAND',     health: 75,  desc: 'Center pill eyes -> attentive -> drift -> blink', duration: 5.2 },
+        { id: 'idle',      name: 'IDLE',            short: 'IDLE',      health: 75,  desc: 'Calm standby, smooth orbit, soft blink',         duration: 3.4 },
+        { id: 'happy',     name: 'HAPPY',           short: 'HAPPY',     health: 95,  desc: 'Task done, ^ ^ eyes, joyful bounce',             duration: 1.9 },
+        { id: 'sad',       name: 'SAD',             short: 'SAD',       health: 45,  desc: 'Declined, tilted eyes, subtle tear',             duration: 3.2 },
+        { id: 'stressed',  name: 'STRESSED',        short: 'STRESSED',  health: 30,  desc: 'Overload, fast orbit, jitter shake',             duration: 0.9 },
+        { id: 'thinking',  name: 'THINKING',        short: 'THINKING',  health: 52,  desc: 'Reasoning, drifting eyes, dots',                 duration: 2.8 },
+        { id: 'sleepy',    name: 'SLEEPY',          short: 'SLEEPY',    health: 65,  desc: 'Off-hours, slow orbit, Zzz sway',                duration: 3.8 },
+        { id: 'surprised', name: 'SURPRISED',       short: 'SURPRISED', health: 58,  desc: 'High alert, wide pulsing eyes',                  duration: 1.8 },
+        { id: 'approved',  name: 'APPROVED',        short: 'APPROVED',  health: 98,  desc: 'Approved, pulsing heart eyes',                   duration: 1.6 },
+        { id: 'error',     name: 'ERROR',           short: 'ERROR',     health: 10,  desc: 'Connection lost, X eyes, halt',                  duration: 1.3 },
+        { id: 'listening', name: 'LISTENING',       short: 'LISTENING', health: 72,  desc: 'Waiting for input, sonar ripple',                duration: 2.2 },
+      ];
+
+      const DEFAULTS = {
+        preset: 'brand',
+        colorMode: 'brand', // 'brand' | 'health-dot' | 'health-full'
+        health: 75,
+        accents: true,
+        speed: 1,
+        intensity: 1,
+        eyeScale: 1,
+        orbitSpeed: 1,
+        brandColor: '#111111',
+        dotColor: '#E11D2A',
+        eyeColor: '#FFFFFF',
+        lockRedDot: true,
+        bgMode: 'light', // 'light' | 'dark' | 'grid'
+        stageSize: 260,
+        playing: true,
+        mockMode: false,
+      };
+
+      const state = Object.assign({}, DEFAULTS);
+      let demoInterval = null;
+      let modalFilename = 'OrbiLogo.jsx';
+      let modalCode = '';
+      const $ = (id) => document.getElementById(id);
+
+      function showToast(msg) {
+        const el = $('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden', 'toast-active');
+        void el.offsetWidth;
+        el.classList.add('toast-active');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.add('hidden'), 2200);
+      }
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function resolveColors(healthPct) {
+        const zone = getHealthZone(healthPct);
+        if (state.colorMode === 'health-full') {
+          return { core: zone.color, ring: zone.color, dot: zone.color, eye: state.eyeColor, zone };
+        }
+        if (state.colorMode === 'health-dot') {
+          return { core: state.brandColor, ring: state.brandColor, dot: zone.color, eye: state.eyeColor, zone };
+        }
+        // 'brand': Main black logo with red dot (#E11D2A locked or unlocked custom)
+        return {
+          core: state.brandColor,
+          ring: state.brandColor,
+          dot: state.lockRedDot ? '#E11D2A' : state.dotColor,
+          eye: state.eyeColor,
+          zone,
+        };
+      }
+
+      /* =====================================================================
+         2. DETERMINISTIC ANIMATION SAMPLER (SVG @keyframes + Canvas GIF/WebM)
+         ===================================================================== */
+      const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+      function sampleExpression(id, p, intensity, orbitSpeed) {
+        const k = intensity;
+        const tau = Math.PI * 2;
+        const s = Math.sin(p * tau);
+        const c = Math.cos(p * tau);
+
+        const t = {
+          orbX: 0, orbY: 0, orbRot: 0, orbScale: 1,
+          ringRot: p * 360 * orbitSpeed,
+          lX: 0, lY: 0, lScaleX: 1, lScaleY: 1, lRot: 0,
+          rX: 0, rY: 0, rScaleX: 1, rScaleY: 1, rRot: 0,
+          dotScale: 1,
+          extraOpacity: 1,
+          extraY: 0,
+        };
+
+        switch (id) {
+          case 'brand': {
+            // Starts centered full-radius -> attentive look up-right -> neutral drift -> soft blink -> return center
+            if (p < 0.14) {
+              t.orbY = Math.sin((p / 0.14) * Math.PI) * -1.2 * k;
+            } else if (p < 0.36) {
+              const q = easeInOut((p - 0.14) / 0.22);
+              t.lX = 11 * q * k; t.rX = 11 * q * k;
+              t.lY = -9 * q * k; t.rY = -9 * q * k;
+              t.lRot = -7 * q * k; t.rRot = -7 * q * k;
+              t.orbRot = -4 * q * k;
+              t.orbY = -3 * q * k;
+            } else if (p < 0.56) {
+              const q = easeInOut((p - 0.36) / 0.20);
+              t.lX = (11 - 19 * q) * k; t.rX = (11 - 19 * q) * k;
+              t.lY = (-9 + 4 * q) * k; t.rY = (-9 + 4 * q) * k;
+              t.lRot = (-7 + 12 * q) * k; t.rRot = (-7 + 12 * q) * k;
+              t.orbRot = (-4 + 7 * q) * k;
+              t.orbY = (-3 + 4 * q) * k;
+            } else if (p < 0.72) {
+              const q = easeInOut((p - 0.56) / 0.16);
+              t.lX = (-8 + 8 * q) * k; t.rX = (-8 + 8 * q) * k;
+              t.lY = (-5 + 5 * q) * k; t.rY = (-5 + 5 * q) * k;
+              t.lRot = (5 - 5 * q) * k; t.rRot = (5 - 5 * q) * k;
+              t.orbRot = (3 - 3 * q) * k;
+              const bp = 1 - Math.abs((q - 0.5) * 2);
+              const blink = Math.max(0.1, 1 - easeInOut(bp) * 0.9);
+              t.lScaleY = blink; t.rScaleY = blink;
+            } else {
+              const q = (p - 0.72) / 0.28;
+              t.orbY = Math.sin(q * tau) * 1.5 * k;
+            }
+            break;
+          }
+          case 'idle': {
+            t.orbY = s * 2.5 * k;
+            t.lX = s * 2 * k; t.rX = s * 2 * k;
+            if (p > 0.68 && p < 0.84) {
+              const bp = 1 - Math.abs((p - 0.76) / 0.08);
+              const blink = Math.max(0.08, 1 - easeInOut(bp) * 0.92);
+              t.lScaleY = blink; t.rScaleY = blink;
+            }
+            break;
+          }
+          case 'happy': {
+            const hop = Math.abs(Math.sin(p * Math.PI * 2));
+            t.orbY = -hop * 6 * k;
+            t.orbScale = 1 + hop * 0.035 * k;
+            t.lY = -hop * 2.5 * k; t.rY = -hop * 2.5 * k;
+            break;
+          }
+          case 'sad': {
+            t.ringRot = p * 180 * orbitSpeed;
+            t.orbY = (3 + s * 2.5) * k;
+            t.lY = 3 * k; t.rY = 3 * k;
+            t.lRot = -14 * k; t.rRot = 14 * k;
+            t.extraY = (p * 12) % 12;
+            t.extraOpacity = p < 0.8 ? 1 - p * 0.6 : (1 - p) * 2;
+            break;
+          }
+          case 'stressed': {
+            t.ringRot = p * 720 * orbitSpeed;
+            const jit = Math.sin(p * tau * 4);
+            t.orbX = jit * 3.5 * k;
+            t.orbY = Math.cos(p * tau * 3) * 1.5 * k;
+            t.dotScale = 1 + Math.abs(jit) * 0.2;
+            t.lScaleY = 0.72; t.rScaleY = 0.72;
+            t.lRot = 10 * k; t.rRot = -10 * k;
+            break;
+          }
+          case 'thinking': {
+            t.lX = (7 + s * 5) * k; t.rX = (7 + s * 5) * k;
+            t.lY = -6 * k; t.rY = -6 * k;
+            t.orbRot = s * 3.5 * k;
+            t.extraOpacity = 0.35 + Math.abs(s) * 0.65;
+            break;
+          }
+          case 'sleepy': {
+            t.ringRot = p * 120 * orbitSpeed;
+            t.orbY = s * 3.5 * k;
+            t.orbRot = c * 3 * k;
+            t.extraY = -p * 10;
+            t.extraOpacity = 1 - p * 0.7;
+            break;
+          }
+          case 'surprised': {
+            const pop = p < 0.16 ? easeInOut(p / 0.16) : p < 0.65 ? 1 : easeInOut(1 - (p - 0.65) / 0.35);
+            t.orbScale = 1 + pop * 0.055 * k;
+            t.lScaleX = 1 + pop * 0.2 * k; t.rScaleX = 1 + pop * 0.2 * k;
+            t.lScaleY = 1 + pop * 0.28 * k; t.rScaleY = 1 + pop * 0.28 * k;
+            break;
+          }
+          case 'approved': {
+            const beat = Math.pow(Math.abs(Math.sin(p * Math.PI * 2)), 2);
+            t.orbScale = 1 + beat * 0.04 * k;
+            t.lScaleX = 1 + beat * 0.2 * k; t.rScaleX = 1 + beat * 0.2 * k;
+            t.lScaleY = 1 + beat * 0.2 * k; t.rScaleY = 1 + beat * 0.2 * k;
+            break;
+          }
+          case 'error': {
+            t.ringRot = 0; // halted orbit
+            t.orbX = Math.sin(p * tau * 6) * 3.5 * k;
+            t.dotScale = 1 + Math.abs(Math.sin(p * tau * 2)) * 0.25;
+            break;
+          }
+          case 'listening': {
+            const wave = Math.sin(p * tau * 2);
+            t.lScaleY = 1 + wave * 0.2 * k;
+            t.rScaleY = 1 - wave * 0.2 * k;
+            t.extraOpacity = 1 - p;
+            t.extraY = p * 12;
+            break;
+          }
+        }
+        return t;
+      }
+
+      function buildKeyframes(id, uid, intensity, orbitSpeed) {
+        const steps = 20;
+        let orb = '', ring = '', lEye = '', rEye = '', dot = '', extra = '';
+        for (let i = 0; i <= steps; i++) {
+          const pct = Math.round((i / steps) * 100);
+          const t = sampleExpression(id, i / steps, intensity, orbitSpeed);
+          orb += `${pct}%{transform:translate(${t.orbX.toFixed(2)}px,${t.orbY.toFixed(2)}px) rotate(${t.orbRot.toFixed(2)}deg) scale(${t.orbScale.toFixed(3)});}\n`;
+          ring += `${pct}%{transform:rotate(${t.ringRot.toFixed(2)}deg);}\n`;
+          lEye += `${pct}%{transform:translate(${t.lX.toFixed(2)}px,${t.lY.toFixed(2)}px) rotate(${t.lRot.toFixed(2)}deg) scale(${t.lScaleX.toFixed(3)},${t.lScaleY.toFixed(3)});}\n`;
+          rEye += `${pct}%{transform:translate(${t.rX.toFixed(2)}px,${t.rY.toFixed(2)}px) rotate(${t.rRot.toFixed(2)}deg) scale(${t.rScaleX.toFixed(3)},${t.rScaleY.toFixed(3)});}\n`;
+          dot += `${pct}%{transform:scale(${t.dotScale.toFixed(3)});}\n`;
+          extra += `${pct}%{opacity:${clamp(t.extraOpacity, 0, 1).toFixed(2)};transform:translateY(${t.extraY.toFixed(2)}px);}\n`;
+        }
+        return `@keyframes orb-${uid}{${orb}}
+@keyframes ring-${uid}{${ring}}
+@keyframes eyeL-${uid}{${lEye}}
+@keyframes eyeR-${uid}{${rEye}}
+@keyframes dot-${uid}{${dot}}
+@keyframes extra-${uid}{${extra}}`;
+      }
+
+      function buildEyeMarkup(id, eyeColor, eyeScale, accents, uid) {
+        const w = (18 * eyeScale).toFixed(2);
+        const h = (38 * eyeScale).toFixed(2);
+        const lx = (80 - w / 2).toFixed(2);
+        const rx = (120 - w / 2).toFixed(2);
+        const ey = (100 - h / 2).toFixed(2);
+
+        if (id === 'happy') {
+          const smile = accents ? `<path d="M 84 116 Q 100 130 116 116" stroke="${eyeColor}" stroke-width="6.5" stroke-linecap="round" fill="none"/>` : '';
+          return `<g class="${uid}-eye-l"><path d="M 68 102 Q 80 82 92 102" stroke="${eyeColor}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+                  <g class="${uid}-eye-r"><path d="M 108 102 Q 120 82 132 102" stroke="${eyeColor}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+                  ${smile}`;
+        }
+        if (id === 'sleepy') {
+          const zzz = accents ? `<text class="${uid}-extra" x="128" y="64" fill="${eyeColor}" font-family="monospace" font-weight="700" font-size="16">zZ</text>` : '';
+          return `<g class="${uid}-eye-l"><line x1="69" y1="100" x2="91" y2="100" stroke="${eyeColor}" stroke-width="9" stroke-linecap="round"/></g>
+                  <g class="${uid}-eye-r"><line x1="109" y1="100" x2="131" y2="100" stroke="${eyeColor}" stroke-width="9" stroke-linecap="round"/></g>
+                  ${zzz}`;
+        }
+        if (id === 'approved') {
+          const heart = (cx, cy) => `M ${cx} ${cy + 10} C ${cx - 15} ${cy - 2}, ${cx - 12} ${cy - 15}, ${cx} ${cy - 6} C ${cx + 12} ${cy - 15}, ${cx + 15} ${cy - 2}, ${cx} ${cy + 10} Z`;
+          const smile = accents ? `<path d="M 85 119 Q 100 131 115 119" stroke="${eyeColor}" stroke-width="6" stroke-linecap="round" fill="none"/>` : '';
+          return `<g class="${uid}-eye-l"><path d="${heart(80, 96)}" fill="${eyeColor}"/></g>
+                  <g class="${uid}-eye-r"><path d="${heart(120, 96)}" fill="${eyeColor}"/></g>
+                  ${smile}`;
+        }
+        if (id === 'error') {
+          const bar = accents ? `<line x1="82" y1="122" x2="118" y2="122" stroke="${eyeColor}" stroke-width="7" stroke-linecap="round"/>` : '';
+          return `<g class="${uid}-eye-l">
+                    <line x1="70" y1="86" x2="90" y2="106" stroke="${eyeColor}" stroke-width="8.5" stroke-linecap="round"/>
+                    <line x1="90" y1="86" x2="70" y2="106" stroke="${eyeColor}" stroke-width="8.5" stroke-linecap="round"/>
+                  </g>
+                  <g class="${uid}-eye-r">
+                    <line x1="110" y1="86" x2="130" y2="106" stroke="${eyeColor}" stroke-width="8.5" stroke-linecap="round"/>
+                    <line x1="130" y1="86" x2="110" y2="106" stroke="${eyeColor}" stroke-width="8.5" stroke-linecap="round"/>
+                  </g>${bar}`;
+        }
+        if (id === 'sad') {
+          const tear = accents ? `<path class="${uid}-extra" d="M 80 112 Q 74 122 80 128 Q 86 122 80 112 Z" fill="#38BDF8"/>` : '';
+          const frown = accents ? `<path d="M 86 126 Q 100 116 114 126" stroke="${eyeColor}" stroke-width="6" stroke-linecap="round" fill="none"/>` : '';
+          return `<rect class="${uid}-eye-l" x="${lx}" y="${ey}" width="${w}" height="${(32 * eyeScale).toFixed(2)}" rx="10" ry="10" fill="${eyeColor}"/>
+                  <rect class="${uid}-eye-r" x="${rx}" y="${ey}" width="${w}" height="${(32 * eyeScale).toFixed(2)}" rx="10" ry="10" fill="${eyeColor}"/>
+                  ${tear}${frown}`;
+        }
+        if (id === 'stressed') {
+          const zig = accents ? `<path d="M 78 124 L 86 117 L 93 124 L 100 117 L 107 124 L 114 117 L 122 124" stroke="${eyeColor}" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round" fill="none"/>` : '';
+          return `<rect class="${uid}-eye-l" x="${lx}" y="${ey}" width="${w}" height="${(26 * eyeScale).toFixed(2)}" rx="10" ry="10" fill="${eyeColor}"/>
+                  <rect class="${uid}-eye-r" x="${rx}" y="${ey}" width="${w}" height="${(26 * eyeScale).toFixed(2)}" rx="10" ry="10" fill="${eyeColor}"/>
+                  ${zig}`;
+        }
+        if (id === 'thinking') {
+          const dots = accents ? `<g class="${uid}-extra">
+                    <circle cx="34" cy="30" r="4.5" fill="${eyeColor}" opacity="0.6"/>
+                    <circle cx="48" cy="24" r="5" fill="${eyeColor}" opacity="0.8"/>
+                    <circle cx="63" cy="20" r="5.5" fill="${eyeColor}"/>
+                  </g>` : '';
+          return `<rect class="${uid}-eye-l" x="${lx}" y="${ey}" width="${w}" height="${h}" rx="10" ry="10" fill="${eyeColor}"/>
+                  <rect class="${uid}-eye-r" x="${rx}" y="${ey}" width="${w}" height="${h}" rx="10" ry="10" fill="${eyeColor}"/>
+                  ${dots}`;
+        }
+        if (id === 'surprised') {
+          const oMouth = accents ? `<circle cx="100" cy="127" r="7" stroke="${eyeColor}" stroke-width="5" fill="none"/>` : '';
+          return `<rect class="${uid}-eye-l" x="${lx}" y="${(94 - (h / 2)).toFixed(2)}" width="${w}" height="${h}" rx="10" ry="10" fill="${eyeColor}"/>
+                  <rect class="${uid}-eye-r" x="${rx}" y="${(94 - (h / 2)).toFixed(2)}" width="${w}" height="${h}" rx="10" ry="10" fill="${eyeColor}"/>
+                  ${oMouth}`;
+        }
+        if (id === 'listening') {
+          const sonar = accents ? `<circle class="${uid}-extra" cx="100" cy="100" r="68" stroke="${eyeColor}" stroke-width="3.5" fill="none" opacity="0.5"/>` : '';
+          return `${sonar}
+                  <circle class="${uid}-eye-l" cx="80" cy="100" r="${(9.5 * eyeScale).toFixed(2)}" fill="${eyeColor}"/>
+                  <circle class="${uid}-eye-r" cx="120" cy="100" r="${(9.5 * eyeScale).toFixed(2)}" fill="${eyeColor}"/>`;
+        }
+        // Main Brand Loop & IDLE: exact centered vertical pill eyes (rx="10" ry="10")
+        return `<rect class="${uid}-eye-l" x="${lx}" y="${ey}" width="${w}" height="${h}" rx="10" ry="10" fill="${eyeColor}"/>
+                <rect class="${uid}-eye-r" x="${rx}" y="${ey}" width="${w}" height="${h}" rx="10" ry="10" fill="${eyeColor}"/>`;
+      }
+
+      function buildSVG(opts) {
+        const o = Object.assign({
+          preset: state.preset,
+          health: state.health,
+          animated: true,
+          speed: state.speed,
+          intensity: state.intensity,
+          eyeScale: state.eyeScale,
+          orbitSpeed: state.orbitSpeed,
+          accents: state.accents,
+          playing: state.playing,
+          uid: 'orbi',
+          size: null,
+        }, opts || {});
+
+        const expr = EXPRESSIONS.find((x) => x.id === o.preset) || EXPRESSIONS[0];
+        const colors = resolveColors(o.health);
+        const dur = (expr.duration / o.speed).toFixed(3);
+        const playState = o.playing ? 'running' : 'paused';
+        const eyes = buildEyeMarkup(o.preset, colors.eye, o.eyeScale, o.accents, o.uid);
+
+        const styleTag = o.animated ? `<style>
+${buildKeyframes(o.preset, o.uid, o.intensity, o.orbitSpeed)}
+.${o.uid}-orb{transform-origin:100px 100px;animation:orb-${o.uid} ${dur}s linear infinite ${playState};}
+.${o.uid}-ring{transform-origin:100px 100px;animation:ring-${o.uid} ${dur}s linear infinite ${playState};}
+.${o.uid}-dot{transform-origin:${DOT_CX}px ${DOT_CY}px;animation:dot-${o.uid} ${dur}s linear infinite ${playState};}
+.${o.uid}-eye-l{transform-origin:80px 100px;animation:eyeL-${o.uid} ${dur}s linear infinite ${playState};}
+.${o.uid}-eye-r{transform-origin:120px 100px;animation:eyeR-${o.uid} ${dur}s linear infinite ${playState};}
+.${o.uid}-extra{transform-origin:100px 100px;animation:extra-${o.uid} ${dur}s linear infinite ${playState};}
+</style>` : '';
+
+        const sizeAttr = o.size ? ` width="${o.size}" height="${o.size}"` : '';
+
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"${sizeAttr} style="width:100%;height:100%;display:block;" fill="none">
+${styleTag}
+  <g class="${o.uid}-orb">
+    <g class="${o.uid}-ring">
+      <path d="${OUTER_RING_PATH}" stroke="${colors.ring}" stroke-width="18" stroke-linecap="round"/>
+      <circle class="${o.uid}-dot" cx="${DOT_CX}" cy="${DOT_CY}" r="11.5" fill="${colors.dot}"/>
+    </g>
+    <circle cx="100" cy="100" r="62" fill="${colors.core}"/>
+    ${eyes}
+  </g>
+</svg>`;
+      }
+
+      /* =====================================================================
+         3. CANVAS RENDERER (PNG, GIF, WebM)
+         ===================================================================== */
+      function drawFrame(ctx, size, p) {
+        ctx.clearRect(0, 0, size, size);
+        if (state.bgMode === 'light') { ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, size, size); }
+        else if (state.bgMode === 'dark') { ctx.fillStyle = '#09090B'; ctx.fillRect(0, 0, size, size); }
+
+        const colors = resolveColors(state.health);
+        const t = sampleExpression(state.preset, p, state.intensity, state.orbitSpeed);
+
+        ctx.save();
+        ctx.scale(size / 200, size / 200);
+        ctx.translate(100 + t.orbX, 100 + t.orbY);
+        ctx.rotate((t.orbRot * Math.PI) / 180);
+        ctx.scale(t.orbScale, t.orbScale);
+        ctx.translate(-100, -100);
+
+        // Orbiting outer broken ring + accent dot
+        ctx.save();
+        ctx.translate(100, 100);
+        ctx.rotate((t.ringRot * Math.PI) / 180);
+        ctx.beginPath();
+        ctx.arc(0, 0, 80, (-12 * Math.PI) / 180, (292 * Math.PI) / 180, false);
+        ctx.strokeStyle = colors.ring;
+        ctx.lineWidth = 18;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(Number(DOT_CX) - 100, Number(DOT_CY) - 100, 11.5 * t.dotScale, 0, Math.PI * 2);
+        ctx.fillStyle = colors.dot;
+        ctx.fill();
+        ctx.restore();
+
+        // Inner core circle
+        ctx.beginPath();
+        ctx.arc(100, 100, 62, 0, Math.PI * 2);
+        ctx.fillStyle = colors.core;
+        ctx.fill();
+
+        // Eyes
+        if (state.preset === 'happy') {
+          ctx.strokeStyle = colors.eye;
+          ctx.lineWidth = 9;
+          ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(68, 102 + t.lY); ctx.quadraticCurveTo(80, 82 + t.lY, 92, 102 + t.lY); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(108, 102 + t.rY); ctx.quadraticCurveTo(120, 82 + t.rY, 132, 102 + t.rY); ctx.stroke();
+        } else if (state.preset === 'error') {
+          ctx.strokeStyle = colors.eye;
+          ctx.lineWidth = 8.5;
+          ctx.lineCap = 'round';
+          [[70, 86, 90, 106], [90, 86, 70, 106], [110, 86, 130, 106], [130, 86, 110, 106]].forEach(([x1, y1, x2, y2]) => {
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          });
+        } else if (state.preset === 'sleepy') {
+          ctx.strokeStyle = colors.eye;
+          ctx.lineWidth = 9;
+          ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(69, 100); ctx.lineTo(91, 100); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(109, 100); ctx.lineTo(131, 100); ctx.stroke();
+        } else {
+          const drawPill = (cx, cy, ex, ey, rot, sx, sy) => {
+            const w = 18 * state.eyeScale;
+            const h = 38 * state.eyeScale;
+            const r = Math.min(10, w / 2, h / 2);
+            ctx.save();
+            ctx.translate(cx + ex, cy + ey);
+            ctx.rotate((rot * Math.PI) / 180);
+            ctx.scale(sx, sy);
+            ctx.fillStyle = colors.eye;
+            const x = -w / 2, y = -h / 2;
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          };
+          drawPill(80, 100, t.lX, t.lY, t.lRot, t.lScaleX, t.lScaleY);
+          drawPill(120, 100, t.rX, t.rY, t.rRot, t.rScaleX, t.rScaleY);
+        }
+
+        ctx.restore();
+      }
+
+      /* =====================================================================
+         4. PURE-JS LZW GIF ENCODER
+         ===================================================================== */
+      class GIFEncoder {
+        constructor(width, height, delayCs) {
+          this.width = width; this.height = height; this.delayCs = delayCs || 5;
+          this.bytes = []; this.palette = []; this.colorMap = new Map();
+        }
+        wb(b) { this.bytes.push(b & 0xff); }
+        ws(s) { this.wb(s); this.wb(s >> 8); }
+        wstr(str) { for (let i = 0; i < str.length; i++) this.wb(str.charCodeAt(i)); }
+        buildPalette(frames) {
+          const counts = new Map();
+          for (const data of frames) {
+            for (let i = 0; i < data.length; i += 16) {
+              const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+              const k = a < 128 ? -1 : ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+              counts.set(k, (counts.get(k) || 0) + 1);
+            }
+          }
+          const sorted = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+          this.palette = [[255, 255, 255]];
+          this.colorMap.clear();
+          for (const [k] of sorted) {
+            if (k === -1) continue;
+            if (this.palette.length >= 256) break;
+            this.colorMap.set(k, this.palette.length);
+            this.palette.push([((k >> 10) & 31) << 3, ((k >> 5) & 31) << 3, (k & 31) << 3]);
+          }
+          while (this.palette.length < 256) this.palette.push([0, 0, 0]);
+        }
+        nearest(r, g, b, a) {
+          if (a < 128) return 0;
+          const k = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+          if (this.colorMap.has(k)) return this.colorMap.get(k);
+          let best = 1, bestD = Infinity;
+          for (let i = 1; i < this.palette.length; i++) {
+            const p = this.palette[i];
+            const d = (r - p[0]) ** 2 + (g - p[1]) ** 2 + (b - p[2]) ** 2;
+            if (d < bestD) { bestD = d; best = i; if (d === 0) break; }
+          }
+          this.colorMap.set(k, best);
+          return best;
+        }
+        encode(frames) {
+          this.buildPalette(frames);
+          this.wstr('GIF89a'); this.ws(this.width); this.ws(this.height);
+          this.wb(0xf7); this.wb(0); this.wb(0);
+          for (const [r, g, b] of this.palette) { this.wb(r); this.wb(g); this.wb(b); }
+          this.wb(0x21); this.wb(0xff); this.wb(11); this.wstr('NETSCAPE2.0');
+          this.wb(3); this.wb(1); this.ws(0); this.wb(0);
+          for (const rgba of frames) {
+            const idx = new Uint8Array(this.width * this.height);
+            for (let i = 0, p = 0; i < idx.length; i++, p += 4) idx[i] = this.nearest(rgba[p], rgba[p + 1], rgba[p + 2], rgba[p + 3]);
+            this.wb(0x21); this.wb(0xf9); this.wb(4); this.wb(0x09); this.ws(this.delayCs); this.wb(0); this.wb(0);
+            this.wb(0x2c); this.ws(0); this.ws(0); this.ws(this.width); this.ws(this.height); this.wb(0);
+            this.writeLZW(idx, 8);
+          }
+          this.wb(0x3b);
+          return new Blob([new Uint8Array(this.bytes)], { type: 'image/gif' });
+        }
+        writeLZW(pixels, minCodeSize) {
+          const clear = 1 << minCodeSize, eof = clear + 1;
+          this.wb(minCodeSize);
+          let buf = 0, cnt = 0;
+          const sub = [];
+          const emit = (c, s) => {
+            buf |= c << cnt; cnt += s;
+            while (cnt >= 8) {
+              sub.push(buf & 0xff); buf >>= 8; cnt -= 8;
+              if (sub.length === 255) { this.wb(255); for (let i = 0; i < 255; i++) this.wb(sub[i]); sub.length = 0; }
+            }
+          };
+          let cs = minCodeSize + 1, next = eof + 1;
+          const dict = new Map();
+          emit(clear, cs);
+          let pre = pixels[0];
+          for (let i = 1; i < pixels.length; i++) {
+            const k = pixels[i], key = (pre << 8) | k;
+            if (dict.has(key)) pre = dict.get(key);
+            else {
+              emit(pre, cs);
+              if (next < 4096) { dict.set(key, next++); if (next > (1 << cs) && cs < 12) cs++; }
+              else { emit(clear, cs); dict.clear(); cs = minCodeSize + 1; next = eof + 1; }
+              pre = k;
+            }
+          }
+          emit(pre, cs); emit(eof, cs);
+          if (cnt > 0) sub.push(buf & 0xff);
+          if (sub.length > 0) { this.wb(sub.length); for (const b of sub) this.wb(b); }
+          this.wb(0);
+        }
+      }
+
+      /* =====================================================================
+         5. RENDER UI (Main Stage, Color Mode Toolbar & All 11 Live Cards)
+         ===================================================================== */
+      function renderStage() {
+        const expr = EXPRESSIONS.find((x) => x.id === state.preset) || EXPRESSIONS[0];
+        const zone = getHealthZone(state.health);
+        const uid = `main-${state.preset}-${Date.now().toString(36)}`;
+
+        const stageWrap = $('main-stage-wrap');
+        if (stageWrap) {
+          stageWrap.style.width = `${state.stageSize}px`;
+          stageWrap.style.height = `${state.stageSize}px`;
+          stageWrap.innerHTML = buildSVG({ uid });
+        }
+
+        $('header-logo').innerHTML = buildSVG({ uid: 'hdr', intensity: 0.7 });
+        $('mock-nav-logo').innerHTML = buildSVG({ uid: 'mnav', intensity: 0.6 });
+        $('mock-hero-logo').innerHTML = buildSVG({ uid: 'mhero' });
+
+        $('stage-preset-label').textContent = expr.name;
+        const activeDotColor = state.colorMode === 'brand' ? (state.lockRedDot ? '#E11D2A' : state.dotColor) : zone.color;
+        $('stage-dot').style.background = activeDotColor;
+        $('stage-zone-badge').textContent = state.colorMode === 'brand' ? 'BRAND' : `${zone.name} ${state.health}%`;
+
+        $('health-swatch').style.background = zone.color;
+        $('health-pct-val').textContent = `${state.health}%`;
+        $('health-zone-label').textContent = zone.name;
+        $('health-zone-label').style.color = zone.color;
+        $('health-zone-label').style.backgroundColor = `${zone.color}22`;
+
+        // Sync mode buttons
+        const modeLabels = {
+          'brand': 'Mode: Brand (Black + Red Dot)',
+          'health-dot': 'Mode: Health (Dot Only)',
+          'health-full': 'Mode: Health (Full Fill)',
+        };
+        $('grid-mode-badge').textContent = modeLabels[state.colorMode];
+
+        document.querySelectorAll('.color-mode-btn').forEach((btn) => {
+          const active = btn.dataset.mode === state.colorMode;
+          btn.className = `color-mode-btn px-3 py-1 rounded-full transition-all ${
+            active ? 'bg-white dark:bg-zinc-950 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+          }`;
+        });
+        document.querySelectorAll('.color-mode-btn-side').forEach((btn) => {
+          const active = btn.dataset.mode === state.colorMode;
+          btn.className = `color-mode-btn-side py-2 px-2 rounded-xl border text-[11px] font-semibold transition-all ${
+            active ? 'border-slate-900 dark:border-white bg-slate-900 text-white dark:bg-white dark:text-zinc-900' : 'border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 text-slate-600 dark:text-zinc-400'
+          }`;
+        });
+      }
+
+      function renderExpressionGrid() {
+        const grid = $('expression-grid');
+        if (!grid) return;
+        grid.innerHTML = EXPRESSIONS.map((e) => {
+          const zone = getHealthZone(e.health);
+          const active = e.id === state.preset;
+          const svg = buildSVG({ preset: e.id, health: e.health, uid: `card-${e.id}`, speed: 1, intensity: 0.9, playing: true });
+          const badge = e.id === 'brand'
+            ? `<span class="px-1.5 py-0.5 rounded font-semibold bg-red-500/15 text-[#E11D2A]">MAIN</span>`
+            : `<span class="px-1.5 py-0.5 rounded font-semibold" style="background:${zone.color}22;color:${zone.color}">${e.health}%</span>`;
+          return `<button data-preset="${e.id}" class="expr-card flex flex-col items-center gap-2 p-3 rounded-2xl border transition-all text-center ${
+            active
+              ? 'border-slate-900 dark:border-white bg-slate-100 dark:bg-zinc-800 shadow-sm ring-1 ring-slate-900 dark:ring-white'
+              : 'border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-slate-400 dark:hover:border-zinc-600'
+          }">
+            <div class="w-full flex items-center justify-between text-[9.5px] font-mono">
+              <span class="font-semibold tracking-wider text-slate-700 dark:text-zinc-300">${e.short}</span>
+              ${badge}
+            </div>
+            <div class="w-14 h-14 flex items-center justify-center pointer-events-none">${svg}</div>
+            <p class="text-[9.5px] text-slate-500 dark:text-zinc-400 leading-tight line-clamp-2">${e.desc}</p>
+          </button>`;
+        }).join('');
+
+        grid.querySelectorAll('.expr-card').forEach((card) => {
+          card.addEventListener('click', () => {
+            stopDemo();
+            const e = EXPRESSIONS.find((x) => x.id === card.dataset.preset);
+            if (!e) return;
+            state.preset = e.id;
+            state.health = e.health;
+            $('ctrl-health').value = e.health;
+            renderStage();
+            renderExpressionGrid();
+          });
+        });
+      }
+
+      function setColorMode(mode) {
+        state.colorMode = mode;
+        renderStage();
+        renderExpressionGrid();
+        const label = mode === 'brand' ? 'Brand (Black + Red Dot)' : mode === 'health-dot' ? 'Health (Dot Only)' : 'Health (Full Fill)';
+        showToast(`Switched to ${label}`);
+      }
+
+      function applyStageBg(mode) {
+        state.bgMode = mode;
+        const canvas = $('stage-canvas');
+        canvas.classList.remove('bg-checkerboard', 'bg-white', 'bg-zinc-950');
+        if (mode === 'grid') canvas.classList.add('bg-checkerboard');
+        else if (mode === 'dark') canvas.classList.add('bg-zinc-950');
+        else canvas.classList.add('bg-white');
+
+        document.querySelectorAll('.bg-btn').forEach((b) => {
+          const active = b.dataset.bg === mode;
+          b.className = `bg-btn px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors ${
+            active ? 'bg-slate-900 text-white dark:bg-white dark:text-zinc-900' : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+          }`;
+        });
+      }
+
+      function stopDemo() {
+        if (demoInterval) {
+          clearInterval(demoInterval);
+          demoInterval = null;
+          $('demo-dot').classList.remove('bg-red-500', 'animate-pulse');
+          $('demo-dot').classList.add('bg-slate-400');
+        }
+      }
+
+      /* =====================================================================
+         6. INITIALIZE & BIND EVENTS
+         ===================================================================== */
+      function init() {
+        // Tabs
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach((b) => {
+              b.className = 'tab-btn py-2 px-3 rounded-xl text-xs font-semibold transition-all text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white';
+            });
+            btn.className = 'tab-btn py-2 px-3 rounded-xl text-xs font-semibold transition-all bg-white dark:bg-zinc-800 text-slate-900 dark:text-white shadow-sm';
+            document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+            $(`tab-${btn.dataset.tab}`).classList.remove('hidden');
+          });
+        });
+
+        // Theme toggle
+        $('theme-toggle').addEventListener('click', () => document.documentElement.classList.toggle('dark'));
+
+        // Mock Hero Toggle
+        $('mock-preview-toggle').addEventListener('click', () => {
+          state.mockMode = !state.mockMode;
+          $('main-stage-wrap').classList.toggle('hidden', state.mockMode);
+          $('hero-mock-wrap').classList.toggle('hidden', !state.mockMode);
+          $('mock-toggle-label').textContent = state.mockMode ? 'Stage View' : 'Website Hero Mock';
+        });
+
+        // Color Mode toggles (toolbar + sidebar)
+        document.querySelectorAll('.color-mode-btn, .color-mode-btn-side').forEach((btn) => {
+          btn.addEventListener('click', () => setColorMode(btn.dataset.mode));
+        });
+
+        // Health Slider
+        $('ctrl-health').addEventListener('input', (e) => {
+          const val = parseInt(e.target.value, 10);
+          state.health = val;
+          const zone = getHealthZone(val);
+          state.preset = zone.mood;
+          if (state.colorMode === 'brand') state.colorMode = 'health-dot';
+          renderStage();
+          renderExpressionGrid();
+        });
+
+        // Stage BG & Size
+        document.querySelectorAll('.bg-btn').forEach((btn) => btn.addEventListener('click', () => applyStageBg(btn.dataset.bg)));
+        document.querySelectorAll('.size-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.stageSize = parseInt(btn.dataset.size, 10);
+            document.querySelectorAll('.size-btn').forEach((b) => {
+              const active = b === btn;
+              b.className = `size-btn px-2 py-1 rounded-full text-[11px] font-mono font-medium ${
+                active ? 'bg-slate-900 text-white dark:bg-white dark:text-zinc-900' : 'text-slate-600 dark:text-zinc-400'
+              } ${b.dataset.size === '320' ? 'hidden sm:inline-block' : ''}`;
+            });
+            renderStage();
+          });
+        });
+
+        // Play / Pause / Restart / Accents
+        $('play-pause-btn').addEventListener('click', () => {
+          state.playing = !state.playing;
+          $('pause-icon').classList.toggle('hidden', !state.playing);
+          $('play-icon').classList.toggle('hidden', state.playing);
+          $('play-pause-label').textContent = state.playing ? 'Pause' : 'Play';
+          $('stage-dot').classList.toggle('animate-pulse', state.playing);
+          renderStage();
+        });
+        $('restart-loop-btn').addEventListener('click', () => { state.playing = true; renderStage(); showToast('Restarted animation loop'); });
+        $('accents-toggle-btn').addEventListener('click', () => {
+          state.accents = !state.accents;
+          $('accents-toggle-btn').textContent = `Accents: ${state.accents ? 'On' : 'Off'}`;
+          renderStage();
+          renderExpressionGrid();
+        });
+
+        // Play All / Demo Sequence
+        $('demo-sequence-btn').addEventListener('click', () => {
+          if (demoInterval) { stopDemo(); showToast('Demo sequence stopped'); return; }
+          $('demo-dot').classList.remove('bg-slate-400');
+          $('demo-dot').classList.add('bg-red-500', 'animate-pulse');
+          let idx = EXPRESSIONS.findIndex((x) => x.id === state.preset);
+          showToast('Cycling all 11 expressions...');
+          demoInterval = setInterval(() => {
+            idx = (idx + 1) % EXPRESSIONS.length;
+            const e = EXPRESSIONS[idx];
+            state.preset = e.id;
+            state.health = e.health;
+            $('ctrl-health').value = e.health;
+            renderStage();
+            renderExpressionGrid();
+          }, 2300);
+        });
+
+        // Sliders
+        $('ctrl-speed').addEventListener('input', (e) => { state.speed = parseFloat(e.target.value); $('val-speed').textContent = `${state.speed.toFixed(2)}x`; renderStage(); });
+        $('ctrl-intensity').addEventListener('input', (e) => { state.intensity = parseFloat(e.target.value); $('val-intensity').textContent = `${Math.round(state.intensity * 100)}%`; renderStage(); });
+        $('ctrl-eye-scale').addEventListener('input', (e) => { state.eyeScale = parseFloat(e.target.value); $('val-eye-scale').textContent = `${Math.round(state.eyeScale * 100)}%`; renderStage(); renderExpressionGrid(); });
+        $('ctrl-orbit-speed').addEventListener('input', (e) => { state.orbitSpeed = parseFloat(e.target.value); $('val-orbit-speed').textContent = `${state.orbitSpeed.toFixed(2)}x`; renderStage(); renderExpressionGrid(); });
+
+        // Red Dot Lock & Pickers
+        $('lock-red-btn').addEventListener('click', () => {
+          state.lockRedDot = !state.lockRedDot;
+          if (state.lockRedDot) {
+            state.dotColor = '#E11D2A';
+            $('color-dot').value = '#E11D2A';
+            $('hex-dot').textContent = '#E11D2A';
+            $('dot-picker-wrap').classList.add('opacity-60', 'pointer-events-none');
+            $('lock-red-label').textContent = 'Red Dot Locked';
+          } else {
+            $('dot-picker-wrap').classList.remove('opacity-60', 'pointer-events-none');
+            $('lock-red-label').textContent = 'Dot Unlocked';
+          }
+          renderStage();
+          renderExpressionGrid();
+        });
+        $('color-brand').addEventListener('input', (e) => { state.brandColor = e.target.value; $('hex-brand').textContent = e.target.value; renderStage(); renderExpressionGrid(); });
+        $('color-dot').addEventListener('input', (e) => { state.dotColor = e.target.value; $('hex-dot').textContent = e.target.value; renderStage(); renderExpressionGrid(); });
+        $('color-eye').addEventListener('input', (e) => { state.eyeColor = e.target.value; $('hex-eye').textContent = e.target.value; renderStage(); renderExpressionGrid(); });
+
+        // Reset
+        $('reset-btn').addEventListener('click', () => {
+          Object.assign(state, DEFAULTS);
+          $('ctrl-health').value = DEFAULTS.health;
+          $('ctrl-speed').value = 1; $('val-speed').textContent = '1.00x';
+          $('ctrl-intensity').value = 1; $('val-intensity').textContent = '100%';
+          $('ctrl-eye-scale').value = 1; $('val-eye-scale').textContent = '100%';
+          $('ctrl-orbit-speed').value = 1; $('val-orbit-speed').textContent = '1.00x';
+          $('color-brand').value = '#111111'; $('hex-brand').textContent = '#111111';
+          $('color-dot').value = '#E11D2A'; $('hex-dot').textContent = '#E11D2A';
+          $('color-eye').value = '#FFFFFF'; $('hex-eye').textContent = '#FFFFFF';
+          $('dot-picker-wrap').classList.add('opacity-60', 'pointer-events-none');
+          $('lock-red-label').textContent = 'Red Dot Locked';
+          $('accents-toggle-btn').textContent = 'Accents: On';
+          applyStageBg('light');
+          renderStage();
+          renderExpressionGrid();
+          showToast('Reset to defaults');
+        });
+
+        // Exports
+        $('btn-export-anim-svg').addEventListener('click', () => {
+          const svg = buildSVG({ animated: true, size: parseInt($('export-res').value, 10), uid: `orbi-${state.preset}` });
+          downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), `orbi-${state.preset}-${state.colorMode}-animated.svg`);
+          showToast('Downloaded Animated SVG');
+        });
+        $('btn-export-static-svg').addEventListener('click', () => {
+          const svg = buildSVG({ animated: false, size: parseInt($('export-res').value, 10) });
+          downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), `orbi-${state.preset}-${state.colorMode}-static.svg`);
+          showToast('Downloaded Static SVG');
+        });
+        $('btn-export-png').addEventListener('click', () => {
+          const size = parseInt($('export-res').value, 10);
+          const canvas = document.createElement('canvas');
+          canvas.width = size; canvas.height = size;
+          drawFrame(canvas.getContext('2d'), size, 0.02);
+          canvas.toBlob((b) => { downloadBlob(b, `orbi-${state.preset}-${size}px.png`); showToast(`Downloaded ${size}px PNG`); }, 'image/png');
+        });
+        $('btn-export-gif').addEventListener('click', async () => {
+          const res = Math.min(parseInt($('export-res').value, 10), 512);
+          const expr = EXPRESSIONS.find((p) => p.id === state.preset) || EXPRESSIONS[0];
+          const totalFrames = 26;
+          const delayCs = Math.max(2, Math.round(((expr.duration / state.speed) * 100) / totalFrames));
+          const wrap = $('export-progress'), bar = $('export-progress-bar'), pct = $('export-progress-pct'), txt = $('export-progress-text');
+          wrap.classList.remove('hidden'); txt.textContent = 'Rendering GIF frames...';
+          const canvas = document.createElement('canvas');
+          canvas.width = res; canvas.height = res;
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          const frames = [];
+          for (let i = 0; i < totalFrames; i++) {
+            drawFrame(ctx, res, i / totalFrames);
+            frames.push(ctx.getImageData(0, 0, res, res).data);
+            const p = Math.round(((i + 1) / totalFrames) * 75);
+            bar.style.width = `${p}%`; pct.textContent = `${p}%`;
+            await new Promise((r) => setTimeout(r, 0));
+          }
+          txt.textContent = 'Encoding LZW GIF...'; bar.style.width = '90%'; pct.textContent = '90%';
+          await new Promise((r) => setTimeout(r, 15));
+          const blob = new GIFEncoder(res, res, delayCs).encode(frames);
+          bar.style.width = '100%'; pct.textContent = '100%';
+          downloadBlob(blob, `orbi-${state.preset}-${state.colorMode}.gif`);
+          showToast('Animated GIF downloaded!');
+          setTimeout(() => wrap.classList.add('hidden'), 800);
+        });
+        $('btn-export-webm').addEventListener('click', () => {
+          if (typeof MediaRecorder === 'undefined') { showToast('WebM not supported in this browser'); return; }
+          const size = parseInt($('export-res').value, 10);
+          const expr = EXPRESSIONS.find((p) => p.id === state.preset) || EXPRESSIONS[0];
+          const durMs = Math.max(950, (expr.duration / state.speed) * 1000);
+          const canvas = document.createElement('canvas');
+          canvas.width = size; canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const rec = new MediaRecorder(canvas.captureStream(30), { mimeType: 'video/webm' });
+          const chunks = [];
+          rec.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+          rec.onstop = () => {
+            downloadBlob(new Blob(chunks, { type: 'video/webm' }), `orbi-${state.preset}-${state.colorMode}.webm`);
+            $('export-progress').classList.add('hidden');
+            showToast('WebM video downloaded!');
+          };
+          $('export-progress').classList.remove('hidden');
+          $('export-progress-text').textContent = 'Recording WebM loop...';
+          rec.start();
+          const start = performance.now();
+          const tick = (now) => {
+            const p = Math.min((now - start) / durMs, 1);
+            $('export-progress-bar').style.width = `${Math.round(p * 100)}%`;
+            $('export-progress-pct').textContent = `${Math.round(p * 100)}%`;
+            drawFrame(ctx, size, p);
+            if (p < 1) requestAnimationFrame(tick); else rec.stop();
+          };
+          requestAnimationFrame(tick);
+        });
+
+        // Code Modal & JSON Config
+        function openModal(title, filename, code) {
+          modalFilename = filename; modalCode = code;
+          $('modal-title').textContent = title;
+          $('modal-code').textContent = code;
+          $('code-modal').classList.remove('hidden');
+          $('code-modal').classList.add('flex');
+        }
+        $('btn-modal-react').addEventListener('click', () => {
+          const svg = buildSVG({ animated: true, uid: `orbi-${state.preset}` })
+            .replace(/class=/g, 'className=')
+            .replace(/stroke-width=/g, 'strokeWidth=')
+            .replace(/stroke-linecap=/g, 'strokeLinecap=')
+            .replace(/stroke-linejoin=/g, 'strokeLinejoin=');
+          openModal('React Component (.jsx)', `Orbi-${state.preset}.jsx`, `import React from 'react';\n\nexport function OrbiLogo({ size = 128 }) {\n  return (\n    <div style={{ width: size, height: size }}>\n      ${svg}\n    </div>\n  );\n}`);
+        });
+        $('btn-modal-html').addEventListener('click', () => {
+          openModal('HTML / CSS Snippet', `orbi-${state.preset}.html`, buildSVG({ animated: true, uid: `orbi-${state.preset}`, size: 220 }));
+        });
+        $('modal-close').addEventListener('click', () => { $('code-modal').classList.add('hidden'); $('code-modal').classList.remove('flex'); });
+        $('modal-copy').addEventListener('click', () => {
+          const ta = document.createElement('textarea');
+          ta.value = modalCode; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); ta.remove();
+          showToast('Copied to clipboard!');
+        });
+        $('modal-download').addEventListener('click', () => {
+          downloadBlob(new Blob([modalCode], { type: 'text/plain' }), modalFilename);
+          showToast(`Downloaded ${modalFilename}`);
+        });
+
+        $('btn-export-json').addEventListener('click', () => {
+          downloadBlob(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }), `orbi-config-${state.preset}.json`);
+          showToast('Exported JSON config');
+        });
+        $('input-import-json').addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(reader.result);
+              Object.assign(state, parsed);
+              $('ctrl-health').value = state.health;
+              $('ctrl-speed').value = state.speed; $('val-speed').textContent = `${state.speed.toFixed(2)}x`;
+              $('ctrl-intensity').value = state.intensity; $('val-intensity').textContent = `${Math.round(state.intensity * 100)}%`;
+              $('ctrl-eye-scale').value = state.eyeScale; $('val-eye-scale').textContent = `${Math.round(state.eyeScale * 100)}%`;
+              $('ctrl-orbit-speed').value = state.orbitSpeed; $('val-orbit-speed').textContent = `${state.orbitSpeed.toFixed(2)}x`;
+              $('color-brand').value = state.brandColor; $('hex-brand').textContent = state.brandColor;
+              $('color-dot').value = state.dotColor; $('hex-dot').textContent = state.dotColor;
+              $('color-eye').value = state.eyeColor; $('hex-eye').textContent = state.eyeColor;
+              applyStageBg(state.bgMode);
+              renderStage();
+              renderExpressionGrid();
+              showToast('Imported JSON config!');
+            } catch {
+              showToast('Invalid JSON file');
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        // Initial immediate render
+        renderStage();
+        renderExpressionGrid();
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+      else init();
+    })();
+  </script>
+</body>
+</html>
