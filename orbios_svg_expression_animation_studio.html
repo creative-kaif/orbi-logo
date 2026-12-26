@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ORBIOS — SVG Expression Animation Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Page Surface */
+    body {
+      background-color: #f4f6f9;
+      color: #0f172a;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    html.dark body {
+      background-color: #09090b;
+      color: #f4f4f5;
+    }
+
+    /* Right Inspector Stacked White Cards */
+    .inspector-card {
+      background: #ffffff;
+      border: 1px solid #e8edf2;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.03);
+    }
+    html.dark .inspector-card {
+      background: #111318;
+      border-color: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Expression Card Active State */
+    .expr-card {
+      border: 1.5px solid transparent;
+      border-radius: 14px;
+      transition: all 0.16s ease;
+    }
+    .expr-card:hover {
+      background-color: #f8fafc;
+      border-color: #e2e8f0;
+    }
+    html.dark .expr-card:hover {
+      background-color: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+    .expr-card.active {
+      background-color: #f0f6ff;
+      border-color: #cbd5e1;
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.18), 0 2px 8px rgba(37, 99, 235, 0.08);
+    }
+    html.dark .expr-card.active {
+      background-color: rgba(37, 99, 235, 0.14);
+      border-color: rgba(96, 165, 250, 0.55);
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.25);
+    }
+
+    /* Multi-stop Health Range Slider */
+    input[type="range"].health-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #ef4444 0%, #f97316 25%, #facc15 50%, #22c55e 75%, #10b981 100%);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].health-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #2563eb;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28), 0 0 0 1px rgba(15, 23, 42, 0.06);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    input[type="range"].health-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #2563eb;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+      cursor: pointer;
+    }
+    input[type="range"].health-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    /* Standard Popover Sliders */
+    input[type="range"].ui-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+      outline: none;
+      cursor: pointer;
+    }
+    html.dark input[type="range"].ui-slider {
+      background: #27272a;
+    }
+    input[type="range"].ui-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #2563eb;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+    }
+
+    /* Swatch Active Double Ring */
+    .swatch-btn.active {
+      box-shadow: 0 0 0 2.5px #ffffff, 0 0 0 4.5px #2563eb;
+    }
+    html.dark .swatch-btn.active {
+      box-shadow: 0 0 0 2.5px #111318, 0 0 0 4.5px #3b82f6;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.25); border-radius: 9999px; }
+
+    /* Toast animation */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 12px) scale(0.96); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .toast-active {
+      animation: toastIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Floating Rail Popover */
+    @keyframes popIn {
+      from { opacity: 0; transform: translateX(-6px) scale(0.97); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    .popover-open {
+      animation: popIn 0.16s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Subtle checkerboard for transparent stage preview */
+    .bg-checkerboard {
+      background-color: #f4f6f9;
+      background-image:
+        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+    html.dark .bg-checkerboard {
+      background-color: #09090b;
+      background-image:
+        linear-gradient(45deg, #18181b 25%, transparent 25%),
+        linear-gradient(-45deg, #18181b 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #18181b 75%),
+        linear-gradient(-45deg, transparent 75%, #18181b 75%);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased transition-colors duration-200 selection:bg-blue-500/20">
+
+  <!-- FLOATING LEFT ICON RAIL -->
+  <nav aria-label="Quick Studio Controls" class="fixed left-3 sm:left-5 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-1.5 p-1.5 rounded-2xl bg-white dark:bg-[#111318] border border-[#e8edf2] dark:border-zinc-800 shadow-[0_8px_28px_-8px_rgba(15,23,42,0.12)]">
+    <!-- Color / Health quick focus button -->
+    <button id="rail-color-btn" title="Color & Health Quick View" class="w-10 h-10 rounded-xl flex items-center justify-center text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+      </svg>
+    </button>
+
+    <!-- Play / Pause -->
+    <button id="rail-play-btn" title="Play / Pause Animation" class="w-10 h-10 rounded-xl flex items-center justify-center text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+      <svg id="rail-pause-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+        <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+      </svg>
+      <svg id="rail-play-icon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M8 5v14l11-7z"></path>
+      </svg>
+    </button>
+
+    <!-- Reset / Center -->
+    <button id="rail-reset-btn" title="Reset & Center Orb" class="w-10 h-10 rounded-xl flex items-center justify-center text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+        <path d="M3 3v5h5"></path>
+      </svg>
+    </button>
+
+    <!-- Motion Settings Popover Trigger -->
+    <button id="rail-settings-btn" title="Motion Settings" class="w-10 h-10 rounded-xl flex items-center justify-center text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </button>
+
+    <div class="w-6 h-px bg-slate-200 dark:bg-zinc-800 my-0.5"></div>
+
+    <!-- Light / Dark Toggle -->
+    <button id="rail-theme-btn" title="Toggle Light / Dark Mode" class="w-10 h-10 rounded-xl flex items-center justify-center text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors">
+      <svg class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+      </svg>
+      <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+  </nav>
+
+  <!-- MOTION SETTINGS POPOVER (triggered from left rail gear icon) -->
+  <div id="motion-popover" class="hidden fixed left-16 sm:left-20 top-1/2 -translate-y-1/2 z-40 w-72 rounded-2xl bg-white dark:bg-[#111318] border border-[#e8edf2] dark:border-zinc-800 p-5 shadow-2xl space-y-4">
+    <div class="flex items-center justify-between">
+      <h3 class="text-sm font-bold tracking-tight">Motion Settings</h3>
+      <button id="close-popover-btn" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+
+    <div class="space-y-3.5 text-xs">
+      <div>
+        <div class="flex justify-between mb-1.5">
+          <label for="ctrl-speed" class="font-medium text-slate-700 dark:text-zinc-300">Speed</label>
+          <span id="val-speed" class="font-mono text-slate-500">1.00x</span>
+        </div>
+        <input id="ctrl-speed" type="range" min="0.3" max="2.5" step="0.05" value="1" class="ui-slider" />
+      </div>
+
+      <div>
+        <div class="flex justify-between mb-1.5">
+          <label for="ctrl-intensity" class="font-medium text-slate-700 dark:text-zinc-300">Intensity</label>
+          <span id="val-intensity" class="font-mono text-slate-500">100%</span>
+        </div>
+        <input id="ctrl-intensity" type="range" min="0.3" max="1.6" step="0.05" value="1" class="ui-slider" />
+      </div>
+
+      <div>
+        <div class="flex justify-between mb-1.5">
+          <label for="ctrl-eye-scale" class="font-medium text-slate-700 dark:text-zinc-300">Eye Scale</label>
+          <span id="val-eye-scale" class="font-mono text-slate-500">100%</span>
+        </div>
+        <input id="ctrl-eye-scale" type="range" min="0.7" max="1.3" step="0.02" value="1" class="ui-slider" />
+      </div>
+
+      <div>
+        <div class="flex justify-between mb-1.5">
+          <label for="ctrl-stroke" class="font-medium text-slate-700 dark:text-zinc-300">Ring Stroke</label>
+          <span id="val-stroke" class="font-mono text-slate-500">18px</span>
+        </div>
+        <input id="ctrl-stroke" type="range" min="10" max="24" step="1" value="18" class="ui-slider" />
+      </div>
+
+      <div class="pt-1 flex items-center justify-between gap-2">
+        <span class="font-medium text-slate-700 dark:text-zinc-300">Face Accents</span>
+        <button id="accents-toggle" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-600 text-white">On</button>
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-medium text-slate-700 dark:text-zinc-300">Stage Backdrop</span>
+        <div class="inline-flex p-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-[10px] font-semibold">
+          <button data-bg="default" class="stage-bg-btn px-2 py-0.5 rounded-full bg-white dark:bg-zinc-950 shadow-sm text-slate-900 dark:text-white">Auto</button>
+          <button data-bg="grid" class="stage-bg-btn px-2 py-0.5 rounded-full text-slate-500">Grid</button>
+          <button data-bg="dark" class="stage-bg-btn px-2 py-0.5 rounded-full text-slate-500">Dark</button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-medium text-slate-700 dark:text-zinc-300">Export Size</span>
+        <select id="export-res" class="text-[11px] font-mono rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2 py-1 outline-none">
+          <option value="256">256px</option>
+          <option value="512" selected>512px</option>
+          <option value="1024">1024px</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- COLOUR & HEALTH POPOVER (triggered from left rail droplet icon) -->
+  <div id="color-popover" class="hidden fixed left-16 sm:left-20 top-1/2 -translate-y-1/2 z-40 w-72 rounded-2xl bg-white dark:bg-[#111318] border border-[#e8edf2] dark:border-zinc-800 p-5 shadow-2xl space-y-4">
+    <div class="flex items-center justify-between">
+      <h3 class="text-sm font-bold tracking-tight">Colour &amp; Health</h3>
+      <button id="close-color-popover-btn" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+
+    <div class="space-y-3.5 text-xs">
+      <!-- Quick Mode Pills -->
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-medium text-slate-700 dark:text-zinc-300">Mode</span>
+        <div class="inline-flex items-center p-0.5 rounded-full bg-slate-100 dark:bg-zinc-800/90 text-[11px] font-medium">
+          <button data-mode="brand" class="color-mode-btn px-2.5 py-1 rounded-full transition-colors text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white">Brand</button>
+          <button data-mode="dot" class="color-mode-btn px-2.5 py-1 rounded-full transition-colors text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white">Dot</button>
+          <button data-mode="fill" class="color-mode-btn px-2.5 py-1 rounded-full transition-colors bg-[#2563eb] text-white shadow-sm">Fill</button>
+        </div>
+      </div>
+
+      <!-- Quick Health Slider -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="font-medium text-slate-700 dark:text-zinc-300">Health</span>
+            <span id="quick-health-zone-pill" class="text-[10px] font-semibold tracking-wide px-1.5 py-0.5 rounded bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">GOOD</span>
+          </div>
+          <span id="quick-health-pct-label" class="font-mono font-bold text-slate-900 dark:text-white">75%</span>
+        </div>
+        <input id="quick-ctrl-health" type="range" min="0" max="100" step="1" value="75" class="health-slider" aria-label="Quick Health Percentage" />
+      </div>
+
+      <!-- Quick Sync Toggle -->
+      <label class="flex items-center justify-between text-xs font-medium text-slate-700 dark:text-zinc-300 cursor-pointer select-none">
+        <span>Sync Expression &amp; Health</span>
+        <input id="quick-sync-health-checkbox" type="checkbox" checked class="w-4 h-4 rounded accent-[#2563eb] cursor-pointer" />
+      </label>
+
+      <!-- Quick Accent Swatches -->
+      <div class="space-y-2 pt-1 border-t border-slate-100 dark:border-zinc-800">
+        <span class="font-medium text-slate-700 dark:text-zinc-300">Accent Swatches</span>
+        <div id="quick-swatch-grid" class="grid grid-cols-6 gap-2 pt-0.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="min-h-screen max-w-[1440px] mx-auto pl-16 sm:pl-24 pr-4 sm:pr-6 py-5 lg:py-6 flex flex-col lg:flex-row items-center lg:items-start justify-between gap-6">
+
+    <!-- CENTER / LEFT: LARGE HERO PREVIEW STAGE -->
+    <main id="hero-stage" class="flex-1 w-full min-h-[460px] lg:min-h-[calc(100vh-3rem)] rounded-3xl flex flex-col items-center justify-center gap-8 px-4 py-10 transition-colors duration-200 relative">
+      <!-- Subtle Brand Label -->
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 dark:bg-zinc-900/80 border border-[#e8edf2] dark:border-zinc-800 shadow-sm text-xs font-medium text-slate-600 dark:text-zinc-300">
+        <span id="stage-status-dot" class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
+        <span class="font-semibold text-slate-900 dark:text-white">ORBIOS</span>
+        <span class="text-slate-300 dark:text-zinc-600">•</span>
+        <span id="stage-expression-label">Idle</span>
+        <span id="stage-health-badge" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400 font-semibold">75%</span>
+      </div>
+
+      <!-- Large Animated ORBIOS Logo Wrapper -->
+      <div id="hero-orb-wrapper" class="w-[240px] h-[240px] sm:w-[300px] sm:h-[300px] flex items-center justify-center transition-transform duration-200"></div>
+
+      <!-- Export Split Dropdown Button -->
+      <div class="relative inline-flex items-center shadow-[0_8px_20px_-6px_rgba(15,23,42,0.28)] rounded-xl">
+        <button id="primary-export-btn" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-l-xl bg-[#0f172a] hover:bg-[#1e293b] dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-900 text-sm font-semibold transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span id="primary-export-label">Export as GIF</span>
+        </button>
+        <button id="export-menu-toggle" aria-label="More export formats" class="px-3 py-2.5 rounded-r-xl bg-[#0f172a] hover:bg-[#1e293b] dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-900 border-l border-white/15 dark:border-zinc-900/15 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+
+        <!-- Dropdown Menu -->
+        <div id="export-dropdown" class="hidden absolute bottom-full mb-2 left-1/2 -translate-x-1/2 w-56 rounded-2xl bg-white dark:bg-[#111318] border border-[#e8edf2] dark:border-zinc-800 shadow-2xl p-1.5 z-40">
+          <button data-export="gif" class="export-option w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium hover:bg-slate-100 dark:hover:bg-zinc-800 text-left">
+            <span>Animated GIF</span>
+            <span class="font-mono text-[10px] text-slate-400">.gif</span>
+          </button>
+          <button data-export="anim-svg" class="export-option w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium hover:bg-slate-100 dark:hover:bg-zinc-800 text-left">
+            <span>Animated SVG</span>
+            <span class="font-mono text-[10px] text-emerald-500">.svg</span>
+          </button>
+          <button data-export="static-svg" class="export-option w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium hover:bg-slate-100 dark:hover:bg-zinc-800 text-left">
+            <span>Static SVG</span>
+            <span class="font-mono text-[10px] text-slate-400">.svg</span>
+          </button>
+          <button data-export="png" class="export-option w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium hover:bg-slate-100 dark:hover:bg-zinc-800 text-left">
+            <span>PNG Snapshot</span>
+            <span class="font-mono text-[10px] text-slate-400">.png</span>
+          </button>
+          <button data-export="webm" class="export-option w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium hover:bg-slate-100 dark:hover:bg-zinc-800 text-left">
+            <span>WebM Video</span>
+            <span class="font-mono text-[10px] text-slate-400">.webm</span>
+          </button>
+          <div class="my-1 h-px bg-slate-200 dark:bg-zinc-800"></div>
+          <button data-export="code-html" class="export-option w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium hover:bg-slate-100 dark:hover:bg-zinc-800 text-left">
+            <span>HTML / SVG Code</span>
+            <span class="font-mono text-[10px] text-blue-500">&lt;/&gt;</span>
+          </button>
+          <button data-export="code-react" class="export-option w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium hover:bg-slate-100 dark:hover:bg-zinc-800 text-left">
+            <span>React Component</span>
+            <span class="font-mono text-[10px] text-blue-500">.jsx</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Inline Export Progress Bar (shown only while encoding GIF/WebM) -->
+      <div id="export-progress-wrap" class="hidden w-64 p-3 rounded-xl bg-white dark:bg-[#111318] border border-[#e8edf2] dark:border-zinc-800 shadow-lg space-y-1.5">
+        <div class="flex justify-between text-[11px] font-medium">
+          <span id="export-progress-label">Encoding GIF...</span>
+          <span id="export-progress-pct" class="font-mono text-slate-500">0%</span>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-zinc-800 overflow-hidden">
+          <div id="export-progress-bar" class="h-full bg-blue-600 transition-all duration-100" style="width: 0%"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT INSPECTOR PANEL (Exact 3 Stacked White Cards) -->
+    <aside class="w-full max-w-[420px] shrink-0 flex flex-col gap-4 lg:sticky lg:top-6">
+
+      <!-- CARD 1: Expression -->
+      <section class="inspector-card space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[17px] font-bold tracking-tight text-slate-900 dark:text-white">Expression</h2>
+          <button id="reset-btn" class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white transition-colors">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            <span>Reset</span>
+          </button>
+        </div>
+
+        <!-- 4-column grid of all 11 live animated ORBIOS mini-SVGs -->
+        <div id="expression-grid" class="grid grid-cols-4 gap-2"></div>
+      </section>
+
+      <!-- CARD 2: Health -->
+      <section id="health-card" class="inspector-card space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <h2 class="text-[17px] font-bold tracking-tight text-slate-900 dark:text-white">Health</h2>
+            <span id="health-zone-pill" class="text-[11px] font-semibold tracking-wide px-2 py-0.5 rounded-md bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">GOOD</span>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-zinc-300 cursor-pointer select-none">
+            <input id="sync-health-checkbox" type="checkbox" checked class="w-4 h-4 rounded accent-[#2563eb] cursor-pointer" />
+            <span>Sync</span>
+          </label>
+        </div>
+
+        <input id="ctrl-health" type="range" min="0" max="100" step="1" value="75" class="health-slider" aria-label="Health Percentage" />
+
+        <div class="grid grid-cols-3 items-center text-[11px] leading-tight pt-0.5">
+          <div class="text-left text-slate-400 dark:text-zinc-500">
+            <div>0–20</div>
+            <div class="text-slate-500 dark:text-zinc-400 font-medium">Danger</div>
+          </div>
+          <div id="health-pct-label" class="text-center text-sm font-bold text-slate-900 dark:text-white tabular-nums">75%</div>
+          <div class="text-right text-slate-400 dark:text-zinc-500">
+            <div>81–100</div>
+            <div class="text-emerald-600 dark:text-emerald-400 font-medium">Optimal</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CARD 3: Colour -->
+      <section id="colour-card" class="inspector-card space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-[17px] font-bold tracking-tight text-slate-900 dark:text-white">Colour</h2>
+          <div class="inline-flex items-center p-0.5 rounded-full bg-slate-100 dark:bg-zinc-800/90 text-[11px] font-medium">
+            <button data-mode="brand" class="color-mode-btn px-3 py-1 rounded-full transition-colors text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white">Brand</button>
+            <button data-mode="dot" class="color-mode-btn px-3 py-1 rounded-full transition-colors text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white">Dot</button>
+            <button data-mode="fill" class="color-mode-btn px-3 py-1 rounded-full transition-colors bg-[#2563eb] text-white shadow-sm">Fill</button>
+          </div>
+        </div>
+
+        <!-- 6x2 Grid of 12 Large Circular Color Swatches -->
+        <div id="color-swatch-grid" class="grid grid-cols-6 gap-y-3.5 gap-x-2 pt-0.5"></div>
+      </section>
+
+    </aside>
+  </div>
+
+  <!-- CODE EXPORT MODAL (HTML / React) -->
+  <div id="code-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-2xl rounded-3xl bg-white dark:bg-[#111318] border border-[#e8edf2] dark:border-zinc-800 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
+        <div>
+          <h3 id="modal-title" class="text-sm font-bold">React Component (.jsx)</h3>
+          <p class="text-[11px] text-slate-500">Ready to paste into your project</p>
+        </div>
+        <button id="modal-close-btn" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="p-4 overflow-auto bg-[#0b1120] text-slate-100 flex-1">
+        <pre id="modal-code-content" class="text-xs font-mono leading-relaxed whitespace-pre-wrap break-all"></pre>
+      </div>
+      <div class="px-5 py-3 border-t border-slate-200 dark:border-zinc-800 flex items-center justify-end gap-2 bg-slate-50 dark:bg-zinc-900">
+        <button id="modal-copy-btn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-200 dark:bg-zinc-800 hover:bg-slate-300 dark:hover:bg-zinc-700 transition-colors">Copy Code</button>
+        <button id="modal-download-btn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#2563eb] text-white hover:bg-blue-700 transition-colors">Download File</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-slate-900 text-white dark:bg-white dark:text-zinc-900 text-xs font-medium shadow-xl pointer-events-none"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         1. ORBIOS LOGO GEOMETRY (viewBox="0 0 200 200")
+            Outer bold broken ring with top-right gap, orbiting dot inside gap,
+            filled inner circle, and centered expressive eyes/face.
+         ===================================================================== */
+      const OUTER_RING_PATH = (function () {
+        const cx = 100, cy = 100, r = 80;
+        const rad = (deg) => (deg * Math.PI) / 180;
+        const x1 = (cx + r * Math.cos(rad(-12))).toFixed(2);
+        const y1 = (cy + r * Math.sin(rad(-12))).toFixed(2);
+        const x2 = (cx + r * Math.cos(rad(292))).toFixed(2);
+        const y2 = (cy + r * Math.sin(rad(292))).toFixed(2);
+        return `M ${x1} ${y1} A ${r} ${r} 0 1 1 ${x2} ${y2}`;
+      })();
+
+      const DOT_CX = (100 + 80 * Math.cos((-40 * Math.PI) / 180)).toFixed(2);
+      const DOT_CY = (100 + 80 * Math.sin((-40 * Math.PI) / 180)).toFixed(2);
+
+      // 11 Expressions matching the exact right inspector grid
+      const EXPRESSIONS = [
+        { id: 'brand',     name: 'Brand',     color: '#2563eb', health: 75, duration: 4.0 },
+        { id: 'idle',      name: 'Idle',      color: '#2563eb', health: 75, duration: 3.2 },
+        { id: 'happy',     name: 'Happy',     color: '#10b981', health: 95, duration: 1.9 },
+        { id: 'sad',       name: 'Sad',       color: '#f59e0b', health: 48, duration: 3.2 },
+        { id: 'stressed',  name: 'Stressed',  color: '#f97316', health: 30, duration: 1.0 },
+        { id: 'thinking',  name: 'Thinking',  color: '#f59e0b', health: 52, duration: 2.6 },
+        { id: 'sleepy',    name: 'Sleepy',    color: '#2563eb', health: 68, duration: 3.8 },
+        { id: 'surprised', name: 'Surprised', color: '#f59e0b', health: 55, duration: 1.8 },
+        { id: 'approved',  name: 'Approved',  color: '#10b981', health: 96, duration: 1.6 },
+        { id: 'error',     name: 'Error',     color: '#ef4444', health: 12, duration: 1.4 },
+        { id: 'listening', name: 'Listening', color: '#2563eb', health: 72, duration: 2.2 },
+      ];
+
+      // 12 Swatches (6x2 grid)
+      const SWATCHES = [
+        { name: 'Black',    hex: '#0a0a0a' },
+        { name: 'Red',      hex: '#ef4444' },
+        { name: 'Orange',   hex: '#f97316' },
+        { name: 'Yellow',   hex: '#fbbf24' },
+        { name: 'Green',    hex: '#10b981' },
+        { name: 'Blue',     hex: '#2563eb' },
+        { name: 'Purple',   hex: '#8b5cf6' },
+        { name: 'Pink',     hex: '#ec4899' },
+        { name: 'Brown',    hex: '#7c5238' },
+        { name: 'Slate',    hex: '#64748b' },
+        { name: 'Sky Blue', hex: '#0ea5e9' },
+        { name: 'Charcoal', hex: '#1f2937' },
+      ];
+
+      function getHealthZone(pct) {
+        if (pct <= 20) return { name: 'DANGER',  color: '#ef4444', expr: 'error' };
+        if (pct <= 40) return { name: 'WARN',    color: '#f97316', expr: 'stressed' };
+        if (pct <= 60) return { name: 'CAUTION', color: '#f59e0b', expr: 'thinking' };
+        if (pct <= 80) return { name: 'GOOD',    color: '#2563eb', expr: 'idle' };
+        return               { name: 'OPTIMAL', color: '#10b981', expr: 'happy' };
+      }
+
+      const DEFAULTS = {
+        expression: 'idle',
+        health: 75,
+        syncHealth: true,
+        colorMode: 'fill', // 'brand' | 'dot' | 'fill'
+        swatchHex: '#0a0a0a',
+        speed: 1,
+        intensity: 1,
+        eyeScale: 1,
+        strokeWidth: 18,
+        accents: true,
+        playing: true,
+        stageBg: 'default', // 'default' | 'grid' | 'dark'
+        exportFmt: 'gif',
+      };
+
+      const state = Object.assign({}, DEFAULTS);
+      let currentModalFilename = 'OrbiosLogo.jsx';
+      let currentModalCode = '';
+
+      const $ = (id) => document.getElementById(id);
+
+      function showToast(msg) {
+        const el = $('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden', 'toast-active');
+        void el.offsetWidth;
+        el.classList.add('toast-active');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.add('hidden'), 2200);
+      }
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      /* Shared color resolver for BOTH the hero orb and all 11 expression thumbnails */
+      function getColors(exprId, mode) {
+        const id = exprId || state.expression;
+        const m = mode || state.colorMode;
+        const exprObj = EXPRESSIONS.find((e) => e.id === id) || EXPRESSIONS[1];
+        const zone = getHealthZone(id === state.expression ? state.health : exprObj.health);
+        const activeColor = state.swatchHex !== '#0a0a0a'
+          ? state.swatchHex
+          : (state.syncHealth ? zone.color : exprObj.color);
+
+        if (m === 'brand') {
+          return {
+            ring: '#111111',
+            core: '#111111',
+            dot: '#E11D2A',
+            eye: '#FFFFFF',
+          };
+        }
+        if (m === 'dot') {
+          return {
+            ring: '#111111',
+            core: '#111111',
+            dot: activeColor,
+            eye: '#FFFFFF',
+          };
+        }
+        // 'fill' mode
+        return {
+          ring: activeColor,
+          core: activeColor,
+          dot: activeColor,
+          eye: '#FFFFFF',
+        };
+      }
+
+      /* =====================================================================
+         2. DETERMINISTIC MOTION SAMPLER (Shared by SVG @keyframes & Canvas GIF)
+         ===================================================================== */
+      const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+      function sampleMotion(exprId, p, intensity) {
+        const k = intensity;
+        const tau = Math.PI * 2;
+        const s = Math.sin(p * tau);
+        const c = Math.cos(p * tau);
+
+        const t = {
+          orbX: 0, orbY: 0, orbRot: 0, orbScale: 1,
+          ringRot: p * 360,
+          lX: 0, lY: 0, lScaleX: 1, lScaleY: 1, lRot: 0,
+          rX: 0, rY: 0, rScaleX: 1, rScaleY: 1, rRot: 0,
+          extraOpacity: 1, extraY: 0,
+        };
+
+        switch (exprId) {
+          case 'brand': {
+            if (p < 0.2) {
+              t.orbY = Math.sin((p / 0.2) * Math.PI) * -2 * k;
+            } else if (p < 0.45) {
+              const q = easeInOut((p - 0.2) / 0.25);
+              t.lX = 8 * q * k; t.rX = 8 * q * k;
+              t.lY = -6 * q * k; t.rY = -6 * q * k;
+              t.orbRot = -3 * q * k;
+            } else if (p < 0.7) {
+              const q = easeInOut((p - 0.45) / 0.25);
+              t.lX = (8 - 8 * q) * k; t.rX = (8 - 8 * q) * k;
+              t.lY = (-6 + 6 * q) * k; t.rY = (-6 + 6 * q) * k;
+              t.orbRot = (-3 + 3 * q) * k;
+              const bp = 1 - Math.abs((q - 0.5) * 2);
+              const blink = Math.max(0.1, 1 - easeInOut(bp) * 0.9);
+              t.lScaleY = blink; t.rScaleY = blink;
+            }
+            break;
+          }
+          case 'idle': {
+            t.orbY = s * 2.5 * k;
+            if (p > 0.70 && p < 0.84) {
+              const bp = 1 - Math.abs((p - 0.77) / 0.07);
+              const blink = Math.max(0.1, 1 - easeInOut(bp) * 0.9);
+              t.lScaleY = blink; t.rScaleY = blink;
+            }
+            break;
+          }
+          case 'happy': {
+            const hop = Math.abs(Math.sin(p * Math.PI * 2));
+            t.orbY = -hop * 5.5 * k;
+            t.orbScale = 1 + hop * 0.03 * k;
+            t.lY = -hop * 2 * k;
+            t.rY = -hop * 2 * k;
+            break;
+          }
+          case 'sad': {
+            t.ringRot = p * 180;
+            t.orbY = 2.5 * k + s * 2.5 * k;
+            t.lY = 3 * k; t.rY = 3 * k;
+            t.lRot = -12 * k; t.rRot = 12 * k;
+            t.extraY = (p * 10) % 10;
+            t.extraOpacity = p < 0.8 ? 1 - p * 0.6 : (1 - p) * 2;
+            break;
+          }
+          case 'stressed': {
+            t.ringRot = p * 720;
+            const jit = Math.sin(p * tau * 4);
+            t.orbX = jit * 3.2 * k;
+            t.orbY = Math.cos(p * tau * 3) * 1.4 * k;
+            t.lScaleY = 0.78 + Math.abs(jit) * 0.14;
+            t.rScaleY = 0.78 + Math.abs(jit) * 0.14;
+            break;
+          }
+          case 'thinking': {
+            const look = Math.sin(p * tau);
+            t.lX = (4 + look * 6) * k;
+            t.rX = (4 + look * 6) * k;
+            t.lY = -4 * k;
+            t.rY = -4 * k;
+            break;
+          }
+          case 'sleepy': {
+            t.orbY = s * 3.5 * k;
+            t.orbRot = c * 2.5 * k;
+            break;
+          }
+          case 'surprised': {
+            const pop = p < 0.18 ? easeInOut(p / 0.18) : p < 0.68 ? 1 : easeInOut(1 - (p - 0.68) / 0.32);
+            t.orbScale = 1 + pop * 0.05 * k;
+            t.lScaleX = 1 + pop * 0.18 * k;
+            t.rScaleX = 1 + pop * 0.18 * k;
+            t.lScaleY = 1 + pop * 0.28 * k;
+            t.rScaleY = 1 + pop * 0.28 * k;
+            break;
+          }
+          case 'approved': {
+            const beat = Math.pow(Math.abs(Math.sin(p * Math.PI * 2)), 2);
+            t.orbScale = 1 + beat * 0.04 * k;
+            t.lScaleX = 1 + beat * 0.18 * k;
+            t.rScaleX = 1 + beat * 0.18 * k;
+            t.lScaleY = 1 + beat * 0.18 * k;
+            t.rScaleY = 1 + beat * 0.18 * k;
+            break;
+          }
+          case 'error': {
+            t.ringRot = 0; // halted orbit
+            t.orbX = (p > 0.1 && p < 0.35) ? Math.sin(p * tau * 8) * 3.2 * k : 0;
+            break;
+          }
+          case 'listening': {
+            const wave = Math.sin(p * tau * 2);
+            t.lScaleY = 1 + wave * 0.18 * k;
+            t.rScaleY = 1 - wave * 0.18 * k;
+            break;
+          }
+        }
+        return t;
+      }
+
+      function buildKeyframes(exprId, uid, intensity) {
+        const steps = 16;
+        let orb = '', ring = '', eyeL = '', eyeR = '';
+        for (let i = 0; i <= steps; i++) {
+          const pct = Math.round((i / steps) * 100);
+          const t = sampleMotion(exprId, i / steps, intensity);
+          orb  += `${pct}%{transform:translate(${t.orbX.toFixed(2)}px,${t.orbY.toFixed(2)}px) rotate(${t.orbRot.toFixed(2)}deg) scale(${t.orbScale.toFixed(3)});}\n`;
+          ring += `${pct}%{transform:rotate(${t.ringRot.toFixed(2)}deg);}\n`;
+          eyeL += `${pct}%{transform:translate(${t.lX.toFixed(2)}px,${t.lY.toFixed(2)}px) rotate(${t.lRot.toFixed(2)}deg) scale(${t.lScaleX.toFixed(3)},${t.lScaleY.toFixed(3)});}\n`;
+          eyeR += `${pct}%{transform:translate(${t.rX.toFixed(2)}px,${t.rY.toFixed(2)}px) rotate(${t.rRot.toFixed(2)}deg) scale(${t.rScaleX.toFixed(3)},${t.rScaleY.toFixed(3)});}\n`;
+        }
+        return `@keyframes orb-${uid}{${orb}}
+@keyframes ring-${uid}{${ring}}
+@keyframes eyeL-${uid}{${eyeL}}
+@keyframes eyeR-${uid}{${eyeR}}`;
+      }
+
+      function buildEyesMarkup(exprId, uid, eyeColor, eyeScale, accents) {
+        const w = (14 * eyeScale).toFixed(2);
+        const h = (30 * eyeScale).toFixed(2);
+        const rx = (Math.min(7, w / 2)).toFixed(2);
+        const lx = (81 - w / 2).toFixed(2);
+        const rxPos = (119 - w / 2).toFixed(2);
+        const ey = (99 - h / 2).toFixed(2);
+
+        if (exprId === 'happy') {
+          const smile = accents ? `<path d="M 85 113 Q 100 126 115 113" stroke="${eyeColor}" stroke-width="6.5" stroke-linecap="round" fill="none"/>` : '';
+          return `
+            <g class="${uid}-el"><path d="M 69 101 Q 81 84 93 101" stroke="${eyeColor}" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+            <g class="${uid}-er"><path d="M 107 101 Q 119 84 131 101" stroke="${eyeColor}" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+            ${smile}`;
+        }
+        if (exprId === 'sleepy') {
+          const mouth = accents ? `<line x1="92" y1="118" x2="108" y2="118" stroke="${eyeColor}" stroke-width="5.5" stroke-linecap="round"/>` : '';
+          return `
+            <g class="${uid}-el"><line x1="70" y1="99" x2="91" y2="99" stroke="${eyeColor}" stroke-width="7.5" stroke-linecap="round"/></g>
+            <g class="${uid}-er"><line x1="109" y1="99" x2="130" y2="99" stroke="${eyeColor}" stroke-width="7.5" stroke-linecap="round"/></g>
+            ${mouth}`;
+        }
+        if (exprId === 'approved') {
+          const heart = (cx, cy) => `M ${cx} ${cy + 9} C ${cx - 14} ${cy - 2}, ${cx - 11} ${cy - 14}, ${cx} ${cy - 6} C ${cx + 11} ${cy - 14}, ${cx + 14} ${cy - 2}, ${cx} ${cy + 9} Z`;
+          const smile = accents ? `<path d="M 86 115 Q 100 127 114 115" stroke="${eyeColor}" stroke-width="6" stroke-linecap="round" fill="none"/>` : '';
+          return `
+            <g class="${uid}-el"><path d="${heart(81, 96)}" fill="${eyeColor}"/></g>
+            <g class="${uid}-er"><path d="${heart(119, 96)}" fill="${eyeColor}"/></g>
+            ${smile}`;
+        }
+        if (exprId === 'error') {
+          const bar = accents ? `<line x1="84" y1="118" x2="116" y2="118" stroke="${eyeColor}" stroke-width="6.5" stroke-linecap="round"/>` : '';
+          return `
+            <g class="${uid}-el">
+              <line x1="72" y1="86" x2="90" y2="104" stroke="${eyeColor}" stroke-width="7.5" stroke-linecap="round"/>
+              <line x1="90" y1="86" x2="72" y2="104" stroke="${eyeColor}" stroke-width="7.5" stroke-linecap="round"/>
+            </g>
+            <g class="${uid}-er">
+              <line x1="110" y1="86" x2="128" y2="104" stroke="${eyeColor}" stroke-width="7.5" stroke-linecap="round"/>
+              <line x1="128" y1="86" x2="110" y2="104" stroke="${eyeColor}" stroke-width="7.5" stroke-linecap="round"/>
+            </g>
+            ${bar}`;
+        }
+        if (exprId === 'stressed') {
+          const zig = accents ? `<path d="M 79 119 L 86 112 L 93 119 L 100 112 L 107 119 L 114 112 L 121 119" stroke="${eyeColor}" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round" fill="none"/>` : '';
+          return `
+            <circle class="${uid}-el" cx="81" cy="95" r="${(7 * eyeScale).toFixed(2)}" fill="${eyeColor}"/>
+            <circle class="${uid}-er" cx="119" cy="95" r="${(7 * eyeScale).toFixed(2)}" fill="${eyeColor}"/>
+            ${zig}`;
+        }
+        if (exprId === 'surprised') {
+          const oMouth = accents ? `<circle cx="100" cy="122" r="7.5" stroke="${eyeColor}" stroke-width="5.5" fill="none"/>` : '';
+          return `
+            <rect class="${uid}-el" x="${lx}" y="${(93 - h / 2).toFixed(2)}" width="${w}" height="${h}" rx="${rx}" fill="${eyeColor}"/>
+            <rect class="${uid}-er" x="${rxPos}" y="${(93 - h / 2).toFixed(2)}" width="${w}" height="${h}" rx="${rx}" fill="${eyeColor}"/>
+            ${oMouth}`;
+        }
+        if (exprId === 'listening') {
+          return `
+            <circle class="${uid}-el" cx="81" cy="100" r="${(8.5 * eyeScale).toFixed(2)}" fill="${eyeColor}"/>
+            <circle class="${uid}-er" cx="119" cy="100" r="${(8.5 * eyeScale).toFixed(2)}" fill="${eyeColor}"/>`;
+        }
+        // Default: brand, idle, sad, thinking
+        return `
+          <rect class="${uid}-el" x="${lx}" y="${ey}" width="${w}" height="${h}" rx="${rx}" fill="${eyeColor}"/>
+          <rect class="${uid}-er" x="${rxPos}" y="${ey}" width="${w}" height="${h}" rx="${rx}" fill="${eyeColor}"/>`;
+      }
+
+      function generateSVG(opts) {
+        const o = Object.assign({
+          expression: state.expression,
+          colors: getColors(state.expression, state.colorMode),
+          animated: true,
+          speed: state.speed,
+          intensity: state.intensity,
+          eyeScale: state.eyeScale,
+          strokeWidth: state.strokeWidth,
+          accents: state.accents,
+          playing: state.playing,
+          uid: 'orbios',
+          size: null,
+        }, opts || {});
+
+        const exprObj = EXPRESSIONS.find((e) => e.id === o.expression) || EXPRESSIONS[1];
+        const dur = (exprObj.duration / o.speed).toFixed(3);
+        const playState = o.playing ? 'running' : 'paused';
+        const eyes = buildEyesMarkup(o.expression, o.uid, o.colors.eye, o.eyeScale, o.accents);
+        const sizeAttr = o.size ? ` width="${o.size}" height="${o.size}"` : '';
+
+        const styleTag = o.animated ? `<style>
+${buildKeyframes(o.expression, o.uid, o.intensity)}
+.${o.uid}-grp{transform-origin:100px 100px;animation:orb-${o.uid} ${dur}s linear infinite ${playState};}
+.${o.uid}-rng{transform-origin:100px 100px;animation:ring-${o.uid} ${dur}s linear infinite ${playState};}
+.${o.uid}-el{transform-origin:81px 99px;animation:eyeL-${o.uid} ${dur}s linear infinite ${playState};}
+.${o.uid}-er{transform-origin:119px 99px;animation:eyeR-${o.uid} ${dur}s linear infinite ${playState};}
+</style>` : '';
+
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"${sizeAttr} style="width:100%;height:100%;display:block;" fill="none">
+${styleTag}
+  <g class="${o.uid}-grp">
+    <g class="${o.uid}-rng">
+      <path d="${OUTER_RING_PATH}" stroke="${o.colors.ring}" stroke-width="${o.strokeWidth}" stroke-linecap="round"/>
+      <circle cx="${DOT_CX}" cy="${DOT_CY}" r="11" fill="${o.colors.dot}"/>
+    </g>
+    <circle cx="100" cy="100" r="61" fill="${o.colors.core}"/>
+    ${eyes}
+  </g>
+</svg>`;
+      }
+
+      /* =====================================================================
+         3. CANVAS FRAME RENDERER (PNG, GIF, WebM)
+         ===================================================================== */
+      function renderFrameToCanvas(ctx, size, p) {
+        ctx.clearRect(0, 0, size, size);
+        if (state.stageBg === 'dark') {
+          ctx.fillStyle = '#09090b';
+          ctx.fillRect(0, 0, size, size);
+        } else {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, size, size);
+        }
+
+        const colors = getColors(state.expression, state.colorMode);
+        const t = sampleMotion(state.expression, p, state.intensity);
+
+        ctx.save();
+        ctx.scale(size / 200, size / 200);
+        ctx.translate(100 + t.orbX, 100 + t.orbY);
+        ctx.rotate((t.orbRot * Math.PI) / 180);
+        ctx.scale(t.orbScale, t.orbScale);
+        ctx.translate(-100, -100);
+
+        // Orbiting ring + dot
+        ctx.save();
+        ctx.translate(100, 100);
+        ctx.rotate((t.ringRot * Math.PI) / 180);
+        ctx.beginPath();
+        ctx.arc(0, 0, 80, (-12 * Math.PI) / 180, (292 * Math.PI) / 180, false);
+        ctx.strokeStyle = colors.ring;
+        ctx.lineWidth = state.strokeWidth;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(Number(DOT_CX) - 100, Number(DOT_CY) - 100, 11, 0, Math.PI * 2);
+        ctx.fillStyle = colors.dot;
+        ctx.fill();
+        ctx.restore();
+
+        // Inner circle
+        ctx.beginPath();
+        ctx.arc(100, 100, 61, 0, Math.PI * 2);
+        ctx.fillStyle = colors.core;
+        ctx.fill();
+
+        // Eyes
+        const drawPill = (cx, cy, ex, ey, rot, sx, sy) => {
+          const w = 14 * state.eyeScale;
+          const h = 30 * state.eyeScale;
+          const r = Math.min(7, w / 2, h / 2);
+          ctx.save();
+          ctx.translate(cx + ex, cy + ey);
+          ctx.rotate((rot * Math.PI) / 180);
+          ctx.scale(sx, sy);
+          ctx.fillStyle = colors.eye;
+          const x = -w / 2, y = -h / 2;
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.lineTo(x + w - r, y);
+          ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+          ctx.lineTo(x + w, y + h - r);
+          ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+          ctx.lineTo(x + r, y + h);
+          ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+          ctx.lineTo(x, y + r);
+          ctx.quadraticCurveTo(x, y, x + r, y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        };
+
+        ctx.strokeStyle = colors.eye;
+        ctx.fillStyle = colors.eye;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        if (state.expression === 'happy') {
+          ctx.lineWidth = 7.5;
+          ctx.beginPath(); ctx.moveTo(69, 101 + t.lY); ctx.quadraticCurveTo(81, 84 + t.lY, 93, 101 + t.lY); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(107, 101 + t.rY); ctx.quadraticCurveTo(119, 84 + t.rY, 131, 101 + t.rY); ctx.stroke();
+          if (state.accents) { ctx.lineWidth = 6.5; ctx.beginPath(); ctx.moveTo(85, 113); ctx.quadraticCurveTo(100, 126, 115, 113); ctx.stroke(); }
+        } else if (state.expression === 'sleepy') {
+          ctx.lineWidth = 7.5;
+          ctx.beginPath(); ctx.moveTo(70, 99); ctx.lineTo(91, 99); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(109, 99); ctx.lineTo(130, 99); ctx.stroke();
+          if (state.accents) { ctx.lineWidth = 5.5; ctx.beginPath(); ctx.moveTo(92, 118); ctx.lineTo(108, 118); ctx.stroke(); }
+        } else if (state.expression === 'error') {
+          ctx.lineWidth = 7.5;
+          [[72,86,90,104],[90,86,72,104],[110,86,128,104],[128,86,110,104]].forEach(([x1,y1,x2,y2]) => {
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          });
+          if (state.accents) { ctx.lineWidth = 6.5; ctx.beginPath(); ctx.moveTo(84, 118); ctx.lineTo(116, 118); ctx.stroke(); }
+        } else if (state.expression === 'listening') {
+          ctx.beginPath(); ctx.arc(81, 100, 8.5 * state.eyeScale, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(119, 100, 8.5 * state.eyeScale, 0, Math.PI * 2); ctx.fill();
+        } else {
+          drawPill(81, 99, t.lX, t.lY, t.lRot, t.lScaleX, t.lScaleY);
+          drawPill(119, 99, t.rX, t.rY, t.rRot, t.rScaleX, t.rScaleY);
+        }
+
+        ctx.restore();
+      }
+
+      /* =====================================================================
+         4. PURE-JS LZW GIF ENCODER
+         ===================================================================== */
+      class SimpleGIFEncoder {
+        constructor(width, height, delayCs) {
+          this.width = width; this.height = height; this.delayCs = delayCs || 5;
+          this.bytes = []; this.palette = []; this.colorMap = new Map();
+        }
+        wb(b) { this.bytes.push(b & 0xff); }
+        ws(s) { this.wb(s); this.wb(s >> 8); }
+        wstr(str) { for (let i = 0; i < str.length; i++) this.wb(str.charCodeAt(i)); }
+        buildPalette(frames) {
+          const counts = new Map();
+          for (const data of frames) {
+            for (let i = 0; i < data.length; i += 16) {
+              const r = data[i], g = data[i + 1], b = data[i + 2];
+              const k = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+              counts.set(k, (counts.get(k) || 0) + 1);
+            }
+          }
+          const sorted = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+          this.palette = [];
+          this.colorMap.clear();
+          for (const [k] of sorted) {
+            if (this.palette.length >= 256) break;
+            this.colorMap.set(k, this.palette.length);
+            this.palette.push([((k >> 10) & 31) << 3, ((k >> 5) & 31) << 3, (k & 31) << 3]);
+          }
+          while (this.palette.length < 256) this.palette.push([0, 0, 0]);
+        }
+        nearest(r, g, b) {
+          const k = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+          if (this.colorMap.has(k)) return this.colorMap.get(k);
+          let best = 0, bestD = Infinity;
+          for (let i = 0; i < this.palette.length; i++) {
+            const p = this.palette[i];
+            const d = (r - p[0]) ** 2 + (g - p[1]) ** 2 + (b - p[2]) ** 2;
+            if (d < bestD) { bestD = d; best = i; if (d === 0) break; }
+          }
+          this.colorMap.set(k, best);
+          return best;
+        }
+        encode(frames) {
+          this.buildPalette(frames);
+          this.wstr('GIF89a'); this.ws(this.width); this.ws(this.height);
+          this.wb(0xf7); this.wb(0); this.wb(0);
+          for (const [r, g, b] of this.palette) { this.wb(r); this.wb(g); this.wb(b); }
+          this.wb(0x21); this.wb(0xff); this.wb(11); this.wstr('NETSCAPE2.0');
+          this.wb(3); this.wb(1); this.ws(0); this.wb(0);
+          for (const rgba of frames) {
+            const idx = new Uint8Array(this.width * this.height);
+            for (let i = 0, p = 0; i < idx.length; i++, p += 4) idx[i] = this.nearest(rgba[p], rgba[p + 1], rgba[p + 2]);
+            this.wb(0x21); this.wb(0xf9); this.wb(4); this.wb(0x04); this.ws(this.delayCs); this.wb(0); this.wb(0);
+            this.wb(0x2c); this.ws(0); this.ws(0); this.ws(this.width); this.ws(this.height); this.wb(0);
+            this.writeLZW(idx, 8);
+          }
+          this.wb(0x3b);
+          return new Blob([new Uint8Array(this.bytes)], { type: 'image/gif' });
+        }
+        writeLZW(pixels, minCodeSize) {
+          const clear = 1 << minCodeSize, eof = clear + 1;
+          this.wb(minCodeSize);
+          let buf = 0, cnt = 0;
+          const sub = [];
+          const emit = (c, s) => {
+            buf |= c << cnt; cnt += s;
+            while (cnt >= 8) {
+              sub.push(buf & 0xff); buf >>= 8; cnt -= 8;
+              if (sub.length === 255) { this.wb(255); for (let i = 0; i < 255; i++) this.wb(sub[i]); sub.length = 0; }
+            }
+          };
+          let cs = minCodeSize + 1, next = eof + 1;
+          const dict = new Map();
+          emit(clear, cs);
+          let pre = pixels[0];
+          for (let i = 1; i < pixels.length; i++) {
+            const k = pixels[i], key = (pre << 8) | k;
+            if (dict.has(key)) pre = dict.get(key);
+            else {
+              emit(pre, cs);
+              if (next < 4096) { dict.set(key, next++); if (next > (1 << cs) && cs < 12) cs++; }
+              else { emit(clear, cs); dict.clear(); cs = minCodeSize + 1; next = eof + 1; }
+              pre = k;
+            }
+          }
+          emit(pre, cs); emit(eof, cs);
+          if (cnt > 0) sub.push(buf & 0xff);
+          if (sub.length > 0) { this.wb(sub.length); for (const b of sub) this.wb(b); }
+          this.wb(0);
+        }
+      }
+
+      /* =====================================================================
+         5. RENDER UI
+         ===================================================================== */
+      function renderHero() {
+        const wrap = $('hero-orb-wrapper');
+        if (!wrap) return;
+        const exprObj = EXPRESSIONS.find((e) => e.id === state.expression) || EXPRESSIONS[1];
+        const zone = getHealthZone(state.health);
+        const colors = getColors(state.expression, state.colorMode);
+
+        wrap.innerHTML = generateSVG({
+          expression: state.expression,
+          colors,
+          uid: `hero-${state.expression}-${Date.now().toString(36)}`,
+        });
+
+        $('stage-expression-label').textContent = exprObj.name;
+        $('stage-health-badge').textContent = `${state.health}%`;
+        $('stage-health-badge').style.color = zone.color;
+        $('stage-health-badge').style.backgroundColor = `${zone.color}18`;
+        $('stage-status-dot').style.backgroundColor = colors.dot;
+
+        // Sync rail play/pause icon
+        $('rail-pause-icon').classList.toggle('hidden', !state.playing);
+        $('rail-play-icon').classList.toggle('hidden', state.playing);
+
+        // Sync Health Card & Quick Popover
+        $('health-pct-label').textContent = `${state.health}%`;
+        $('health-zone-pill').textContent = zone.name;
+        $('health-zone-pill').style.color = zone.color;
+        $('health-zone-pill').style.backgroundColor = `${zone.color}18`;
+        $('ctrl-health').value = state.health;
+        $('sync-health-checkbox').checked = state.syncHealth;
+
+        const qPct = $('quick-health-pct-label');
+        if (qPct) {
+          qPct.textContent = `${state.health}%`;
+          $('quick-health-zone-pill').textContent = zone.name;
+          $('quick-health-zone-pill').style.color = zone.color;
+          $('quick-health-zone-pill').style.backgroundColor = `${zone.color}18`;
+          $('quick-ctrl-health').value = state.health;
+          $('quick-sync-health-checkbox').checked = state.syncHealth;
+        }
+
+        // Sync Color Mode Segmented Pills (right inspector + quick popover)
+        document.querySelectorAll('.color-mode-btn').forEach((btn) => {
+          const active = btn.dataset.mode === state.colorMode;
+          const pad = btn.closest('#color-popover') ? 'px-2.5' : 'px-3';
+          btn.className = `color-mode-btn ${pad} py-1 rounded-full transition-colors ${
+            active
+              ? 'bg-[#2563eb] text-white shadow-sm'
+              : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+          }`;
+        });
+
+        // Sync Export Primary Label
+        const labels = {
+          'gif': 'Export as GIF',
+          'anim-svg': 'Export Animated SVG',
+          'static-svg': 'Export Static SVG',
+          'png': 'Export as PNG',
+          'webm': 'Export WebM',
+        };
+        $('primary-export-label').textContent = labels[state.exportFmt] || 'Export as GIF';
+      }
+
+      function renderExpressionGrid() {
+        const grid = $('expression-grid');
+        if (!grid) return;
+
+        grid.innerHTML = EXPRESSIONS.map((e) => {
+          const active = e.id === state.expression;
+          const colors = getColors(e.id, state.colorMode);
+          const svg = generateSVG({
+            expression: e.id,
+            colors,
+            uid: `mini-${e.id}-${state.colorMode}`,
+            intensity: 0.85,
+            speed: 1,
+            playing: true,
+          });
+          return `<button data-expr="${e.id}" class="expr-card flex flex-col items-center gap-1.5 p-2 cursor-pointer ${active ? 'active' : ''}">
+            <div class="w-12 h-12 flex items-center justify-center pointer-events-none">${svg}</div>
+            <span class="text-[11px] font-medium ${active ? 'text-slate-900 dark:text-white font-semibold' : 'text-slate-600 dark:text-zinc-400'} truncate w-full text-center">${e.name}</span>
+          </button>`;
+        }).join('');
+
+        grid.querySelectorAll('.expr-card').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const expr = EXPRESSIONS.find((x) => x.id === btn.dataset.expr);
+            if (!expr) return;
+            state.expression = expr.id;
+            if (state.syncHealth) {
+              state.health = expr.health;
+            }
+            renderHero();
+            renderExpressionGrid();
+          });
+        });
+      }
+
+      function renderSwatches() {
+        const renderInto = (gridId, sizeClass) => {
+          const grid = $(gridId);
+          if (!grid) return;
+
+          grid.innerHTML = SWATCHES.map((s) => {
+            const active = state.swatchHex.toLowerCase() === s.hex.toLowerCase();
+            return `<button data-hex="${s.hex}" title="${s.name}" aria-label="${s.name}" class="swatch-btn ${sizeClass} rounded-full mx-auto transition-transform ${active ? 'active scale-105' : 'hover:scale-105'}" style="background:${s.hex}"></button>`;
+          }).join('');
+
+          grid.querySelectorAll('.swatch-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.swatchHex = btn.dataset.hex;
+              renderSwatches();
+              renderHero();
+              renderExpressionGrid();
+            });
+          });
+        };
+
+        renderInto('color-swatch-grid', 'w-9 h-9');
+        renderInto('quick-swatch-grid', 'w-7 h-7');
+      }
+
+      function applyStageBackdrop(mode) {
+        state.stageBg = mode;
+        const stage = $('hero-stage');
+        stage.classList.remove('bg-checkerboard', 'bg-zinc-950');
+        if (mode === 'grid') stage.classList.add('bg-checkerboard');
+        else if (mode === 'dark') stage.classList.add('bg-zinc-950');
+
+        document.querySelectorAll('.stage-bg-btn').forEach((b) => {
+          const active = b.dataset.bg === mode;
+          b.className = `stage-bg-btn px-2 py-0.5 rounded-full transition-colors ${
+            active ? 'bg-white dark:bg-zinc-950 shadow-sm text-slate-900 dark:text-white' : 'text-slate-500'
+          }`;
+        });
+      }
+
+      /* =====================================================================
+         6. EXPORTS
+         ===================================================================== */
+      async function runExport(fmt) {
+        const size = parseInt($('export-res').value, 10) || 512;
+        const colors = getColors(state.expression, state.colorMode);
+
+        if (fmt === 'anim-svg') {
+          const svg = generateSVG({ animated: true, colors, size, uid: `orbios-${state.expression}` });
+          downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), `orbios-${state.expression}-animated.svg`);
+          showToast('Downloaded Animated SVG');
+          return;
+        }
+        if (fmt === 'static-svg') {
+          const svg = generateSVG({ animated: false, colors, size });
+          downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), `orbios-${state.expression}-static.svg`);
+          showToast('Downloaded Static SVG');
+          return;
+        }
+        if (fmt === 'png') {
+          const canvas = document.createElement('canvas');
+          canvas.width = size; canvas.height = size;
+          renderFrameToCanvas(canvas.getContext('2d'), size, 0.02);
+          canvas.toBlob((blob) => {
+            downloadBlob(blob, `orbios-${state.expression}-${size}px.png`);
+            showToast(`Downloaded ${size}px PNG`);
+          }, 'image/png');
+          return;
+        }
+        if (fmt === 'gif') {
+          const res = Math.min(size, 512);
+          const exprObj = EXPRESSIONS.find((e) => e.id === state.expression) || EXPRESSIONS[1];
+          const totalFrames = 24;
+          const delayCs = Math.max(2, Math.round(((exprObj.duration / state.speed) * 100) / totalFrames));
+          const wrap = $('export-progress-wrap'), bar = $('export-progress-bar'), pct = $('export-progress-pct'), lbl = $('export-progress-label');
+          wrap.classList.remove('hidden');
+          lbl.textContent = 'Rendering GIF frames...';
+
+          const canvas = document.createElement('canvas');
+          canvas.width = res; canvas.height = res;
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          const frames = [];
+          for (let i = 0; i < totalFrames; i++) {
+            renderFrameToCanvas(ctx, res, i / totalFrames);
+            frames.push(ctx.getImageData(0, 0, res, res).data);
+            const p = Math.round(((i + 1) / totalFrames) * 75);
+            bar.style.width = `${p}%`; pct.textContent = `${p}%`;
+            await new Promise((r) => setTimeout(r, 0));
+          }
+          lbl.textContent = 'Encoding LZW GIF...';
+          bar.style.width = '90%'; pct.textContent = '90%';
+          await new Promise((r) => setTimeout(r, 15));
+          const blob = new SimpleGIFEncoder(res, res, delayCs).encode(frames);
+          bar.style.width = '100%'; pct.textContent = '100%';
+          downloadBlob(blob, `orbios-${state.expression}.gif`);
+          showToast('Animated GIF downloaded!');
+          setTimeout(() => wrap.classList.add('hidden'), 800);
+          return;
+        }
+        if (fmt === 'webm') {
+          if (typeof MediaRecorder === 'undefined') { showToast('WebM not supported in this browser'); return; }
+          const exprObj = EXPRESSIONS.find((e) => e.id === state.expression) || EXPRESSIONS[1];
+          const durMs = Math.max(1000, (exprObj.duration / state.speed) * 1000);
+          const canvas = document.createElement('canvas');
+          canvas.width = size; canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const rec = new MediaRecorder(canvas.captureStream(30), { mimeType: 'video/webm' });
+          const chunks = [];
+          rec.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+          rec.onstop = () => {
+            downloadBlob(new Blob(chunks, { type: 'video/webm' }), `orbios-${state.expression}.webm`);
+            $('export-progress-wrap').classList.add('hidden');
+            showToast('WebM video downloaded!');
+          };
+          $('export-progress-wrap').classList.remove('hidden');
+          $('export-progress-label').textContent = 'Recording WebM loop...';
+          rec.start();
+          const start = performance.now();
+          const tick = (now) => {
+            const p = Math.min((now - start) / durMs, 1);
+            $('export-progress-bar').style.width = `${Math.round(p * 100)}%`;
+            $('export-progress-pct').textContent = `${Math.round(p * 100)}%`;
+            renderFrameToCanvas(ctx, size, p);
+            if (p < 1) requestAnimationFrame(tick); else rec.stop();
+          };
+          requestAnimationFrame(tick);
+          return;
+        }
+        if (fmt === 'code-html') {
+          const svg = generateSVG({ animated: true, colors, size: 220, uid: `orbios-${state.expression}` });
+          openModal('HTML / SVG Snippet', `orbios-${state.expression}.html`, svg);
+          return;
+        }
+        if (fmt === 'code-react') {
+          const svg = generateSVG({ animated: true, colors, uid: `orbios-${state.expression}` })
+            .replace(/class=/g, 'className=')
+            .replace(/stroke-width=/g, 'strokeWidth=')
+            .replace(/stroke-linecap=/g, 'strokeLinecap=')
+            .replace(/stroke-linejoin=/g, 'strokeLinejoin=');
+          const compName = state.expression.charAt(0).toUpperCase() + state.expression.slice(1);
+          const code = `import React from 'react';\n\nexport function Orbios${compName}({ size = 128 }) {\n  return (\n    <div style={{ width: size, height: size }}>\n      ${svg}\n    </div>\n  );\n}`;
+          openModal('React Component (.jsx)', `Orbios${compName}.jsx`, code);
+        }
+      }
+
+      function openModal(title, filename, code) {
+        currentModalFilename = filename;
+        currentModalCode = code;
+        $('modal-title').textContent = title;
+        $('modal-code-content').textContent = code;
+        $('code-modal').classList.remove('hidden');
+        $('code-modal').classList.add('flex');
+      }
+
+      /* =====================================================================
+         7. INIT & EVENT BINDINGS
+         ===================================================================== */
+      function init() {
+        // Left Rail Buttons
+        $('rail-color-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          $('motion-popover').classList.add('hidden');
+          const pop = $('color-popover');
+          pop.classList.toggle('hidden');
+          if (!pop.classList.contains('hidden')) pop.classList.add('popover-open');
+        });
+        $('close-color-popover-btn').addEventListener('click', () => $('color-popover').classList.add('hidden'));
+        $('rail-play-btn').addEventListener('click', () => {
+          state.playing = !state.playing;
+          renderHero();
+          showToast(state.playing ? 'Animation resumed' : 'Animation paused');
+        });
+        $('rail-reset-btn').addEventListener('click', resetAll);
+        $('reset-btn').addEventListener('click', resetAll);
+        $('rail-theme-btn').addEventListener('click', () => {
+          document.documentElement.classList.toggle('dark');
+        });
+
+        // Motion Settings Popover
+        $('rail-settings-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          $('color-popover').classList.add('hidden');
+          const pop = $('motion-popover');
+          pop.classList.toggle('hidden');
+          if (!pop.classList.contains('hidden')) pop.classList.add('popover-open');
+        });
+        $('close-popover-btn').addEventListener('click', () => $('motion-popover').classList.add('hidden'));
+        document.addEventListener('click', (e) => {
+          const pop = $('motion-popover');
+          if (!pop.classList.contains('hidden') && !pop.contains(e.target) && !e.target.closest('#rail-settings-btn')) {
+            pop.classList.add('hidden');
+          }
+          const cpop = $('color-popover');
+          if (!cpop.classList.contains('hidden') && !cpop.contains(e.target) && !e.target.closest('#rail-color-btn')) {
+            cpop.classList.add('hidden');
+          }
+          const dd = $('export-dropdown');
+          if (!dd.classList.contains('hidden') && !dd.contains(e.target) && !e.target.closest('#export-menu-toggle')) {
+            dd.classList.add('hidden');
+          }
+        });
+
+        // Popover Sliders & Toggles
+        $('ctrl-speed').addEventListener('input', (e) => {
+          state.speed = parseFloat(e.target.value);
+          $('val-speed').textContent = `${state.speed.toFixed(2)}x`;
+          renderHero();
+        });
+        $('ctrl-intensity').addEventListener('input', (e) => {
+          state.intensity = parseFloat(e.target.value);
+          $('val-intensity').textContent = `${Math.round(state.intensity * 100)}%`;
+          renderHero();
+        });
+        $('ctrl-eye-scale').addEventListener('input', (e) => {
+          state.eyeScale = parseFloat(e.target.value);
+          $('val-eye-scale').textContent = `${Math.round(state.eyeScale * 100)}%`;
+          renderHero();
+          renderExpressionGrid();
+        });
+        $('ctrl-stroke').addEventListener('input', (e) => {
+          state.strokeWidth = parseInt(e.target.value, 10);
+          $('val-stroke').textContent = `${state.strokeWidth}px`;
+          renderHero();
+          renderExpressionGrid();
+        });
+        $('accents-toggle').addEventListener('click', () => {
+          state.accents = !state.accents;
+          $('accents-toggle').textContent = state.accents ? 'On' : 'Off';
+          $('accents-toggle').className = state.accents
+            ? 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-600 text-white'
+            : 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-200 dark:bg-zinc-700 text-slate-600 dark:text-zinc-300';
+          renderHero();
+          renderExpressionGrid();
+        });
+
+        // Health Slider & Sync Checkbox (right inspector + quick popover)
+        const handleHealthInput = (e) => {
+          const val = parseInt(e.target.value, 10);
+          state.health = val;
+          if (state.syncHealth) {
+            const zone = getHealthZone(val);
+            state.expression = zone.expr;
+            state.swatchHex = '#0a0a0a'; // allow health zone color to drive hero orb
+            renderSwatches();
+          }
+          renderHero();
+          renderExpressionGrid();
+        };
+        $('ctrl-health').addEventListener('input', handleHealthInput);
+        $('quick-ctrl-health').addEventListener('input', handleHealthInput);
+
+        const handleSyncChange = (e) => {
+          state.syncHealth = e.target.checked;
+          if (state.syncHealth) {
+            const zone = getHealthZone(state.health);
+            state.expression = zone.expr;
+          }
+          renderHero();
+          renderExpressionGrid();
+        };
+        $('sync-health-checkbox').addEventListener('change', handleSyncChange);
+        $('quick-sync-health-checkbox').addEventListener('change', handleSyncChange);
+
+        // Colour Mode Pills (Brand / Dot / Fill) — right inspector + quick popover
+        document.querySelectorAll('.color-mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.colorMode = btn.dataset.mode;
+            renderHero();
+            renderExpressionGrid();
+          });
+        });
+
+        // Export Split Button & Dropdown
+        $('primary-export-btn').addEventListener('click', () => runExport(state.exportFmt));
+        $('export-menu-toggle').addEventListener('click', (e) => {
+          e.stopPropagation();
+          $('export-dropdown').classList.toggle('hidden');
+        });
+        document.querySelectorAll('.export-option').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const fmt = btn.dataset.export;
+            $('export-dropdown').classList.add('hidden');
+            if (!fmt.startsWith('code-')) state.exportFmt = fmt;
+            renderHero();
+            runExport(fmt);
+          });
+        });
+
+        // Modal Actions
+        $('modal-close-btn').addEventListener('click', () => {
+          $('code-modal').classList.add('hidden');
+          $('code-modal').classList.remove('flex');
+        });
+        $('modal-copy-btn').addEventListener('click', () => {
+          const ta = document.createElement('textarea');
+          ta.value = currentModalCode;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('Code copied to clipboard!');
+        });
+        $('modal-download-btn').addEventListener('click', () => {
+          downloadBlob(new Blob([currentModalCode], { type: 'text/plain' }), currentModalFilename);
+          showToast(`Downloaded ${currentModalFilename}`);
+        });
+
+        // Initial Render
+        renderSwatches();
+        renderExpressionGrid();
+        renderHero();
+      }
+
+      function resetAll() {
+        Object.assign(state, DEFAULTS);
+        $('ctrl-speed').value = 1; $('val-speed').textContent = '1.00x';
+        $('ctrl-intensity').value = 1; $('val-intensity').textContent = '100%';
+        $('ctrl-eye-scale').value = 1; $('val-eye-scale').textContent = '100%';
+        $('ctrl-stroke').value = 18; $('val-stroke').textContent = '18px';
+        $('accents-toggle').textContent = 'On';
+        $('accents-toggle').className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-600 text-white';
+        applyStageBackdrop('default');
+        renderSwatches();
+        renderExpressionGrid();
+        renderHero();
+        showToast('Reset to defaults');
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
